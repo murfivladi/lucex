@@ -628,7 +628,7 @@ pub fn caller() -> u64 { r#match(r#for()) }
         assert miss_map.code == 1 && miss_map.text.contains("no directory, package or namespace named 'std.r#test.NoSuch'")
 
         let ns_show = qv2_run(k2r_inv("$dir/db", .Show { names: ["app.r#test"] }), root, mut lib, id, mut prof)?
-        assert ns_show.code == 2 && ns_show.text.contains("is a namespace") && ns_show.text.contains("blood map app.test")
+        assert ns_show.code == 2 && ns_show.text.contains("is a namespace") && ns_show.text.contains("luceX map app.test")
 
         let typo_show = qv2_run(k2r_inv("$dir/db", .Show { names: ["std.r#test.TempDirr"] }), root, mut lib, id, mut prof)?
         assert typo_show.code == 2 && typo_show.text.contains("std.test.TempDir")

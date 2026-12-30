@@ -719,7 +719,7 @@ test "pkg fetch refuses a legacy nested global cache entry on a warm hit" {
         pf_write("$cached/sub/nested.blood", "namespace nested\nfn value() -> u64 { 2 }")
         let legacy_why: str = try { let _ = pkg_cached(cache, fetched.hash)?; "" } catch { PkgFault { why } => why }
         assert legacy_why.starts_with("nested package directory in staged package: sub")
-        assert legacy_why.contains("remove legacy cache entry") && legacy_why.contains("run blood pkg fetch")
+        assert legacy_why.contains("remove legacy cache entry") && legacy_why.contains("run luceX pkg fetch")
 
         let fetch_why: str = try { let _ = pf_fetch(cache, fetched)?; "" } catch { PkgFault { why } => why }
         assert fetch_why == legacy_why
@@ -1806,9 +1806,9 @@ test "standalone external weather package mirrors pkg/http and pins remaining ph
             _ => ?
         }
         let want_hint = "external dependency 'http' in package 'weather' "
-        want_hint.push("(package.blood) needs blood pkg lock")
+        want_hint.push("(package.blood) needs luceX pkg lock")
         assert missing_hint == want_hint
-        assert !missing_hint.contains("then blood pkg fetch")
+        assert !missing_hint.contains("then luceX pkg fetch")
 
         // Slice 0.2 exit gate: locking succeeds with NO root Grant because pkg/http's `verify`
         // (and transitive FFI `diff`) live in `test_deps` and are skipped for external consumers.
@@ -1927,7 +1927,7 @@ test "root test_deps lock with test_only, enforce stale flags both ways, isolate
             _ => ?
         }
         let want_at = "external dependency 'helper' in package 'app' "
-        want_at.push("(package.blood) needs blood pkg lock")
+        want_at.push("(package.blood) needs luceX pkg lock")
         assert got_path == "package.lock"
         assert got_at == want_at
 
@@ -2202,7 +2202,7 @@ test "test_deps cannot widen transitive prod authority and MVS upgrade prunes dr
         let cb_lock = blood.drive_core.parse_package_lock(pkg_manifest_text("$app/package.lock")?)?
         let ffi_deps: Vec<blood.drive_core.LockedDep> = [if d.name == "x" { blood.drive_core.LockedDep { allow_callbacks: [], ..d.clone() } } else { d.clone() } for d in cb_lock.deps]
         let ffi_lock = blood.drive_core.PackageLock { deps: ffi_deps }
-        let cache_rejected = "dependency pins, capabilities or FFI rejected; run blood pkg fetch"
+        let cache_rejected = "dependency pins, capabilities or FFI rejected; run luceX pkg fetch"
 
         // `allow_ffi: true` alone via test-rooted grant is rejected.
         let granted_ffi_via_test = blood.drive_core.pkg_decode("Package {\n  name: \"app\"\n  deps: [Dep { name: \"pa_ffi\", source: .Git { url: \"file://$rpa_ffi\", rev: \"v1.0.0\" } }]\n  test_deps: [Dep { name: \"tffi\", source: .Git { url: \"file://$rt_ffi\", rev: \"v1.0.0\" } }]\n  grants: [Grant { via: [\"tffi\", \"x\"], source: .Git { url: \"file://$rx\" }, allow_ffi: true }]\n}\n")?
@@ -2829,7 +2829,7 @@ test "pkg_check_cached keeps transitive Git tag and branch ref ownership when ve
 
         // (c) Mutating `alpha`'s `ref` to an unowned tag is rejected (`pkg_check_cached` maps
         // `ManifestError.LockRefused { what: "unexpected ref on rev-pinned dep" }` to `cache_rejected`).
-        let cache_rejected = "dependency pins, capabilities or FFI rejected; run blood pkg fetch"
+        let cache_rejected = "dependency pins, capabilities or FFI rejected; run luceX pkg fetch"
         let pkg_tag = blood.drive_core.pkg_decode(pkg_manifest_text("$app_tag/package.blood")?)?
         let bad_tag = blood.drive_core.PackageLock {
             deps: [if d.name == "alpha" { blood.drive_core.LockedDep { ref: "refs/tags/v9.9.9", ..d.clone() } } else { d.clone() } for d in lock_tag.deps],
@@ -2936,7 +2936,7 @@ test "workspace sibling under cached symbolic-rev parent stays on parent commit 
 
         // `pkg_check_cached` rejects mixed or half-recorded workspace sibling commits on symbolic `rev`,
         // even when `alpha` at c2 carries its own valid provenance receipts.
-        let cache_rejected = "dependency pins, capabilities or FFI rejected; run blood pkg fetch"
+        let cache_rejected = "dependency pins, capabilities or FFI rejected; run luceX pkg fetch"
         let alpha_locked = if resolved.deps[0].name == "alpha" { resolved.deps[0].clone() } else { resolved.deps[1].clone() }
         let beta_locked = if resolved.deps[0].name == "beta" { resolved.deps[0].clone() } else { resolved.deps[1].clone() }
         let mixed = blood.drive_core.PackageLock {
@@ -2959,8 +2959,8 @@ test "workspace sibling under cached symbolic-rev parent stays on parent commit 
         // the hint tells the user to record the commit in package.lock rather than re-fetching.
         let both_empty_err = pf_cache_error(app_dir, cache, app, both_empty)?
         assert both_empty_err.starts_with("workspace dependency alpha is not a sibling inside a fetched monorepo for beta")
-        assert both_empty_err.ends_with("; run blood pkg lock")
-        assert !both_empty_err.contains("run blood pkg fetch")
+        assert both_empty_err.ends_with("; run luceX pkg lock")
+        assert !both_empty_err.contains("run luceX pkg fetch")
 
         // With the commit recorded but the `.ws-*` receipt missing, the hint is to fetch again.
         for item in std.sys.Fs.list(cache)? {
@@ -2970,15 +2970,15 @@ test "workspace sibling under cached symbolic-rev parent stays on parent commit 
         }
         let missing_receipt_err = pf_cache_error(app_dir, cache, app, resolved)?
         assert missing_receipt_err.starts_with("workspace dependency alpha is not a sibling inside a fetched monorepo for beta")
-        assert missing_receipt_err.ends_with("; run blood pkg fetch")
-        assert !missing_receipt_err.contains("run blood pkg lock")
+        assert missing_receipt_err.ends_with("; run luceX pkg fetch")
+        assert !missing_receipt_err.contains("run luceX pkg lock")
 
         // A frozen `blood pkg fetch` reports the missing-receipt hint as well.
         pf_write("$app_dir/package.lock", blood.drive_core.render_package_lock(resolved))
         let frozen_fetch = exec_pkg_in_with(app_dir.clone(), PkgRequest.Fetch, true, blood.diag.RenderFormat.Compact)
         assert frozen_fetch.code == 1u8
-        assert frozen_fetch.text.contains("run blood pkg fetch")
-        assert !frozen_fetch.text.contains("run blood pkg lock")
+        assert frozen_fetch.text.contains("run luceX pkg fetch")
+        assert !frozen_fetch.text.contains("run luceX pkg lock")
 
         // Non-frozen `blood pkg fetch` itself resolves and writes receipts, then fails closed on
         // the unchanged empty-commit lockfile with the `blood pkg lock` remediation hint.
@@ -2986,8 +2986,8 @@ test "workspace sibling under cached symbolic-rev parent stays on parent commit 
         let fetch_abort = exec_pkg_in(app_dir.clone(), PkgRequest.Fetch)
         assert fetch_abort.code == 1u8
         assert fetch_abort.text.contains("workspace dependency alpha is not a sibling inside a fetched monorepo for beta")
-        assert fetch_abort.text.contains("run blood pkg lock")
-        assert !fetch_abort.text.contains("run blood pkg fetch")
+        assert fetch_abort.text.contains("run luceX pkg lock")
+        assert !fetch_abort.text.contains("run luceX pkg fetch")
     }
 }
 
@@ -3064,7 +3064,7 @@ test "pkg_check_cached rejects replaced or removed ref on transitive-only Git de
         let c15 = pf_git(["-C", alpha.clone(), "rev-parse", "HEAD"])?.trim()
         let default_branch = pf_git(["-C", alpha.clone(), "symbolic-ref", "--short", "HEAD"])?.trim()
         assert c12 != c15 && default_branch != ""
-        let cache_rejected = "dependency pins, capabilities or FFI rejected; run blood pkg fetch"
+        let cache_rejected = "dependency pins, capabilities or FFI rejected; run luceX pkg fetch"
 
         // (a) Transitive-only `tag: "v1.5.0"` with lower floor `version: "1.2.0"` (no workspace sibling).
         pf_init_pkg(mid_tag, "Package { name: \"mid\", version: \"1.0.0\", deps: [Dep { name: \"alpha\", source: .Git { url: \"file://$alpha\", tag: \"v1.5.0\", version: \"1.2.0\" } }] }\n", "namespace mid\npub fn m() -> u64 { alpha.a() }\n", "v1.0.0")?
@@ -3333,7 +3333,7 @@ test "pkg_check_cached ignores unreachable lock entries when checking ref and re
         assert exec_pkg_in(app, PkgRequest.Lock).code == 0u8
         let base_lock = blood.drive_core.parse_package_lock(pkg_manifest_text("$app/package.lock")?)?
         let app_pkg = blood.drive_core.pkg_decode(app_text)?
-        let cache_rejected = "dependency pins, capabilities or FFI rejected; run blood pkg fetch"
+        let cache_rejected = "dependency pins, capabilities or FFI rejected; run luceX pkg fetch"
 
         let cached_old_rev = pf_fetch(cache, blood.drive_core.LockedDep { name: "old_mid", url: "file://$old_rev", rev: old_rev_sha, hash: "", version: "1.0.0" })?
         let cached_old_exact = pf_fetch(cache, blood.drive_core.LockedDep { name: "old_mid_exact", url: "file://$old_rev_exact", rev: old_rev_exact_sha, hash: "", version: "1.0.0" })?

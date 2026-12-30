@@ -74,7 +74,7 @@ test "derive diag: deriver refusal carries field, reason, target anchor, and @de
         assert tty.text.contains("b: cannot count this field")
         assert tty.text.contains("(in src/derive.blood:9:1)")
         assert tty.text.contains("from `@derive` on `d.Row`")
-        assert !tty.text.contains("blood show --expanded")
+        assert !tty.text.contains("luceX show --expanded")
         let json = ddt_run(db, root, .Json)?
         assert json.code == 1u8
         assert json.text.contains("b: cannot count this field")
@@ -120,12 +120,12 @@ pub struct Row { a: u64 = 1u64 }
         assert tty.text.contains("type_mismatch")
         assert tty.text.contains("d.Row.total")
         assert tty.text.contains("(in src/derive.blood:22:1)")
-        assert tty.text.contains("run `blood show --expanded d.Row` to inspect the expanded definition")
+        assert tty.text.contains("run `luceX show --expanded d.Row` to inspect the expanded definition")
         assert !tty.text.contains("--> src/derive.blood:23")
         let json = ddt_run(db, root, .Json)?
         assert json.code == 1u8
         assert json.text.contains("(in src/derive.blood:22:1)")
-        assert json.text.contains("blood show --expanded d.Row")
+        assert json.text.contains("luceX show --expanded d.Row")
     }
 }
 
@@ -159,13 +159,13 @@ pub struct Item { n: u64 }
         assert tty.code == 1u8
         assert tty.text.contains("type_mismatch")
         assert tty.text.contains("(in src/derive.blood:16:1)")
-        assert tty.text.contains("run `blood show --expanded d.Item` to inspect the expanded definition")
+        assert tty.text.contains("run `luceX show --expanded d.Item` to inspect the expanded definition")
 
         ddt_put(root, "src/derive.blood", "namespace d;\npub fn plain() -> u64 { true }\n")?
         let plain = ddt_run("$dir/db-plain", root, .Tty)?
         assert plain.code == 1u8
         assert plain.text.contains("type_mismatch")
-        assert !plain.text.contains("blood show --expanded")
+        assert !plain.text.contains("luceX show --expanded")
         assert !plain.text.contains("from `@derive`")
     }
 }
@@ -210,7 +210,7 @@ pub trait Sum {}
         assert tty.text.contains("d.Row.total")
         assert tty.text.contains("(in src/derive.blood:23:1)")
         assert !tty.text.contains("src/row.blood")
-        assert tty.text.contains("run `blood show --expanded d.Row` to inspect the expanded definition")
+        assert tty.text.contains("run `luceX show --expanded d.Row` to inspect the expanded definition")
     }
 }
 
@@ -268,7 +268,7 @@ pub struct Todo { id: u64 }
         assert tty.code == 1u8
         assert tty.text.contains("type_mismatch")
         assert tty.text.contains("(in src/derive.blood:40:1)")
-        assert tty.text.contains("run `blood show --expanded d.TodoPatch` to inspect the expanded definition")
+        assert tty.text.contains("run `luceX show --expanded d.TodoPatch` to inspect the expanded definition")
     }
 }
 

@@ -1470,7 +1470,7 @@ test "issue 467: checkout retries strict forward HEAD advances and fails closed 
 }
 
 @timeout(secs: 240)
-test "issue 467: concurrent POSIX blood test processes and --update lock path succeed without superseding" {
+test "issue 467: concurrent POSIX luceX test processes and --update lock path succeed without superseding" {
     if !(std.os.target() is .Linux | .MacOs) { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess, TestPosixSys } {
         let raw_dir = std.os.temp_dir(sse_tmp(), "blood-i467-fork")?

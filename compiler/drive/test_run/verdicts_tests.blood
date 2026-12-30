@@ -1834,7 +1834,7 @@ test "K2 run and list replay: --frozen reads read-only, writes zero files, and r
             HostRefusal { text, .. } => text
             _ => "other"
         }
-        assert missing_err == FROZEN_MISSING_HEAD_MESSAGE && missing_err == "--read-only-store needs an accepted head; run `blood check` first"
+        assert missing_err == FROZEN_MISSING_HEAD_MESSAGE && missing_err == "--read-only-store needs an accepted head; run `luceX check` first"
         let cold_test_inv = CliInvocation { db: missing_db.clone(), branch: "main", read_only_store: true, format: .Compact, cmd: .Test { req: TestRequest {} } }
         let rej_compact = k2_render(k2_rejected(cold_test_inv.clone(), missing_err), .Compact)
         assert rej_compact.code == 2u8 && rej_compact.text.contains("refused request: $FROZEN_MISSING_HEAD_MESSAGE")

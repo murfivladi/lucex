@@ -298,7 +298,7 @@ priv fn diag_detail_tail(d: blood.Diag, names: SlotNames) -> str {
     match word {
         Option.Some(value) => {
             if d.code is blood.Code.StoreError && value == "manifest_changed" {
-                ": manifest_changed\nhint: branch manifest differs from disk manifest — keep the branch's package files or run 'blood load .'"
+                ": manifest_changed\nhint: branch manifest differs from disk manifest — keep the branch's package files or run 'luceX load .'"
             } else if value != "" { ": $value" } else { "" }
         }
         Option.None => if d.code is blood.Code.MissingProvider {
@@ -1158,7 +1158,7 @@ priv fn access_causal_clause(d: blood.Diag, pres: Option<blood.Presentation>) ->
 /// Minimum Clang/LLVM major version supported by Blood's emitted IR (opaque `ptr`, `memory(...)`).
 pub const MIN_CLANG_MAJOR: u64 = 16
 
-priv const VM_TEST_HINT: str = "To run tests without Clang, try `blood test --engine vm`."
+priv const VM_TEST_HINT: str = "To run tests without Clang, try `luceX test --engine vm`."
 
 /// `winget` command installing Visual Studio 2022 Build Tools with the C++ desktop workload and
 /// recommended MSVC and Windows SDK components. Keep aligned with `tools/install/install.ps1`.

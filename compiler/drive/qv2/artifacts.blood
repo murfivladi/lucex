@@ -537,10 +537,10 @@ priv fn qv2_unlisted_member_message(
     let shown = qv2_sanitize_ctrl(canon_rel)
     if !has_own_ws && query_v2_same_root(disk, canon_dir, owner_key) {
         let msg = "$shown is not a member of this workspace; "
-        msg.push("add it to `members` in workspace.blood, or run `blood check` inside $shown")
+        msg.push("add it to `members` in workspace.blood, or run `luceX check` inside $shown")
         return .Some(msg)
     }
-    .Some("$shown is not a member of this workspace; run `blood check` inside $shown")
+    .Some("$shown is not a member of this workspace; run `luceX check` inside $shown")
 }
 
 priv fn qv2_require_close_target(request: blood.query.QueryRequest) -> blood.query.CloseTarget fails { HostRefusal } {
@@ -1279,7 +1279,7 @@ priv fn native_simulation_warning(link: blood.query.LinkInputs, request: blood.q
         if row.name.pkg != "std" || !(row.name.ns == "std.tasks" || row.name.ns == "std.tasks.Tasks") { continue }
         let name = format_def_display(row.name)
         if name == "std.tasks.SimClock" {
-            return .Some("warning[native_simulation]: SimClock stays at zero and its sleep returns immediately in native builds. Tasks.Deterministic runs forks inline, so race winners can change. Use blood test --engine vm for virtual time.")
+            return .Some("warning[native_simulation]: SimClock stays at zero and its sleep returns immediately in native builds. Tasks.Deterministic runs forks inline, so race winners can change. Use luceX test --engine vm for virtual time.")
         }
         if name == "std.tasks.sleep" { let _ = sleeps.insert(row.id) }
         else if name == "std.tasks.Tasks.Deterministic" { deterministic = .Some(blood.query.as_lineage(row.key.id)) }
@@ -1290,7 +1290,7 @@ priv fn native_simulation_warning(link: blood.query.LinkInputs, request: blood.q
         if !sleeps.contains(node.summary.id) { continue }
         for edge in node.summary.callees {
             if edge is .Inst { req } && req.template == layer {
-                return .Some("warning[native_simulation]: Tasks.Deterministic runs forks inline in native builds. std.tasks.sleep can block and race can pick a different winner. Use blood test --engine vm for simulation or PoolTasks for native concurrency.")
+                return .Some("warning[native_simulation]: Tasks.Deterministic runs forks inline in native builds. std.tasks.sleep can block and race can pick a different winner. Use luceX test --engine vm for simulation or PoolTasks for native concurrency.")
             }
         }
     }
@@ -1362,7 +1362,7 @@ priv fn release_dbg_finish(c: ReleaseDbgCollector, hint_kind: ReleaseDbgHint) ->
     let shown: u64 = if sorted.len() > 8u64 { 8u64 } else { sorted.len() }
     let hint: str = match hint_kind {
         .EmitIr => "`--emit-ir` always emits release IR"
-        .Build => "pass `--dev` or use `blood run` to print"
+        .Build => "pass `--dev` or use `luceX run` to print"
         .Test => "omit `--release` or pass `--dev` to print"
     }
     let msg: str = if shown == 0u64 {

@@ -1024,7 +1024,7 @@ priv fn lock_missing_grant_what(pkg: PackageManifest, lock: PackageLock, d: Lock
     let wants_blood = match prev_opt { .Some(p) => p.source is GrantSource.Blood, .None => true }
     if wants_blood && lock_is_stale_blood_dep(pkg, lock, [], d) {
         let got_ref = sanitize_terminal_text(d.ref, false, 0)
-        return "transitive dep '${d.name}'${via_part} is locked at ${got_ref} (expected refs/tags/v${blood.BLOOD_VERSION}) for official source .Blood (${d.hash}); run blood pkg update"
+        return "transitive dep '${d.name}'${via_part} is locked at ${got_ref} (expected refs/tags/v${blood.BLOOD_VERSION}) for official source .Blood (${d.hash}); run luceX pkg update"
     }
     if prev_opt is .Some(prev) {
         let use_via = if prev.via.len() >= 2 { prev.via.clone() } else { via }
@@ -1104,7 +1104,7 @@ pub fn validate_locked_deps(pkg: PackageManifest, lock: PackageLock) -> () fails
                     }
                     let want_ref = "refs/tags/v${blood.BLOOD_VERSION}"
                     if d.ref != want_ref {
-                        fail ManifestError.LockRefused { dep: d.name.clone(), what: "the ref pin (expected ${want_ref} for toolchain ${blood.BLOOD_VERSION}; run blood pkg update)" }
+                        fail ManifestError.LockRefused { dep: d.name.clone(), what: "the ref pin (expected ${want_ref} for toolchain ${blood.BLOOD_VERSION}; run luceX pkg update)" }
                     }
                     if !pkg_commit_sha_ok(d.rev) {
                         fail ManifestError.LockRefused { dep: d.name.clone(), what: "the rev pin" }

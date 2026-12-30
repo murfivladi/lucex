@@ -219,7 +219,7 @@ test "rewrite drop-batches fails closed on non-equivalent manifests, comments, a
             let ord_paths: Vec<str> = [f.path.clone() for f in ord.files]
             assert ord_paths.contains("src/main.blood") && ord_paths.contains("src/helper_tests.blood")
             let rl = run_drop_batches(mut disk, ws_leaf, .Commit)
-            assert rl.code == 1 && rl.text.contains("without `.Test`") && rl.text.contains("blood build")
+            assert rl.code == 1 && rl.text.contains("without `.Test`") && rl.text.contains("luceX build")
             assert b2b_read(ws_leaf, "package.blood") == leaf_pkg
         }
 

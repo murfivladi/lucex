@@ -372,7 +372,7 @@ pub fn main() {
     }
 }
 
-test "lint --dead and unwired_export seed only valid blood bench entry points" {
+test "lint --dead and unwired_export seed only valid luceX bench entry points" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = std.os.temp_dir(sse_tmp(), "lint-dead-bench")?
         defer { std.os.remove_all(dir) ?? () }

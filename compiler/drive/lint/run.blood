@@ -30,7 +30,7 @@ priv fn lint_fix_render_abort(
 ) -> blood.diag.Rendered {
     let (kind, msg) = format_commit_abort(abort, unrestored, AbortCopy {
         stale_cause: "changed under the fix",
-        stale_hint: "run `blood lint` again",
+        stale_hint: "run `luceX lint` again",
         result_adj: "fixed",
     })
     lint_fix_error(kind, msg, fmt)
@@ -199,7 +199,7 @@ priv fn lint_fix_run_passes(
         return .Err(lint_fix_error("unreadable", "cannot read $joined; nothing was changed", fmt))
     }
     if pass0.stale.len() != 0 {
-        return Result.Err(lint_fix_error("stale", "${std.text.join(pass0.stale, ", ")} changed since it was checked; run `blood lint` again", fmt))
+        return Result.Err(lint_fix_error("stale", "${std.text.join(pass0.stale, ", ")} changed since it was checked; run `luceX lint` again", fmt))
     }
     let LintFixPass { edits: p0_edits, overrides: p0_overrides, unapplied: p0_unapplied, had_deferred: p0_deferred, .. } = move pass0
     if p0_edits.len() == 0 {

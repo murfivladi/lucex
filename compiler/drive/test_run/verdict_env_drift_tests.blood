@@ -434,7 +434,7 @@ test "verdict env tables are sorted, disjoint, and classify semantic vs ignored 
         "BLOOD_LLVM_BIN",        // ELF staticlib tools content-hashed in link_proof/prove.blood; else profile/std_archive
         "BLOOD_LLVM_DLL",        // libLLVM override checked with BLOOD_LIBLLVM and content-hashed
         "BLOOD_SEED_BATCH",      // test-runner seed-ring batching knob (test_run/exec/batch.blood)
-        "BLOOD_TEST_CC",         // EmitPurpose.Test backend selector, not `blood build` products
+        "BLOOD_TEST_CC",         // EmitPurpose.Test backend selector, not `luceX build` products
     ]
     for spec in ENV_KNOB_SPECS {
         if spec.verdict is .Native {

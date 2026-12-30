@@ -1,7 +1,7 @@
 /// End-to-end `qv2_run` (`blood check`) const-evaluation regression coverage (#630).
 namespace blood.drive;
 
-test "qv2_run blood check refuses const evaluation failures across bare, scoped, and warm edits (#630)" {
+test "qv2_run luceX check refuses const evaluation failures across bare, scoped, and warm edits (#630)" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = std.os.temp_dir(sse_tmp(), "qv2-const-check-630")?
         defer { std.os.remove_all(dir) ?? () }
@@ -49,7 +49,7 @@ test "qv2_run blood check refuses const evaluation failures across bare, scoped,
     }
 }
 
-test "qv2_run blood check handles const turning into fn, struct, enum, and back (#4240)" {
+test "qv2_run luceX check handles const turning into fn, struct, enum, and back (#4240)" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = std.os.temp_dir(sse_tmp(), "qv2-const-kind-4240")?
         defer { std.os.remove_all(dir) ?? () }

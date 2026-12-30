@@ -2891,7 +2891,7 @@ test "k2 show names a namespace with sorted members, keeps exact defs that prefi
         assert check.code == 0u8
         let ns = qv2_run(k2r_inv("$dir/db", .Show { names: ["app.a"] }), root, mut QueryStd {}, id, mut prof)?
         assert ns.code == 2u8
-        assert ns.text.contains("is a namespace (6 definitions)") && ns.text.contains("run `blood map app.a` to list it")
+        assert ns.text.contains("is a namespace (6 definitions)") && ns.text.contains("run `luceX map app.a` to list it")
         assert ns.text.contains("contains: app.a.alpha, app.a.beta, app.a.delta, app.a.gamma, app.a.mid (and 1 more)")
         assert !ns.text.contains("test_only_under_a")
         let ns_json = qv2_run(CliInvocation { format: .Json, ..k2r_inv("$dir/db", .Show { names: ["app.a"] }) }, root, mut QueryStd {}, id, mut prof)?

@@ -13,7 +13,7 @@ fn k2_test_request(inv: CliInvocation) -> TestRequest needs { std.os.Libc } fail
     }
     // Every output-producing cone is host-effectful, and the VM refuses those outright, so this
     // pair could only ever print nothing. Refuse it instead of accepting a meaningless flag.
-    if inv.frozen && req.update { fail HostRefusal { text: "`blood test --update` cannot modify source files with --frozen" } }
+    if inv.frozen && req.update { fail HostRefusal { text: "`luceX test --update` cannot modify source files with --frozen" } }
     if req.engine is .Vm && req.update { fail HostRefusal { text: "--engine vm cannot run --update; located sites require native execution" } }
     if req.engine is .Vm && req.show_output { fail HostRefusal { text: "--engine vm cannot capture output; host effects require native execution" } }
     if blood.runner.bare_sanitizer_env() is .Some(key) { fail HostRefusal { text: blood.runner.bare_sanitizer_notice(key) } }
@@ -1083,7 +1083,7 @@ priv fn k2_test_checkout_once(
             if projection is .Projected(text) { fail HostRefusal { text: text.clone() } }
             if req.update {
                 let msg = "cannot run `--update` on targeted tests while resetting a stale stdlib store"
-                fail HostRefusal { text: "$msg; run `blood check` first or re-run without targets" }
+                fail HostRefusal { text: "$msg; run `luceX check` first or re-run without targets" }
             }
             widened_after_reset = true
         }
@@ -1237,7 +1237,7 @@ priv fn k2_test_checkout_once(
         } else { false })
         if hit_wide {
             let a = "warning: reset stale stdlib store; widened targeted selection exceeded"
-            let b = "$WIDE_TEST_RUN_CAP tests; run `blood test` without targets or `--all-reaching`"
+            let b = "$WIDE_TEST_RUN_CAP tests; run `luceX test` without targets or `--all-reaching`"
             r.warnings.push("$a $b")
         } else {
             let note = "warning: reset stale stdlib store; widened targeted selection to workspace"

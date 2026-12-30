@@ -183,7 +183,7 @@ test "dot_blood_warning_text skips saved baselines and warns on old default stor
     }
 }
 
-test "cli_resolve_invocation_db reports not_a_dir when blood load receives a regular file" {
+test "cli_resolve_invocation_db reports not_a_dir when luceX load receives a regular file" {
     provide { std.os.Libc, std.sys.SystemFs } {
         let dir = std.os.temp_dir(blood.drive_core.host_temp_dir(), "blood-load-file")?
         defer { std.os.remove_all(dir) ?? () }

@@ -27,10 +27,10 @@ priv fn st_assert_refused_reply(
         return
     }
     assert kind == .Error
-    assert message.starts_with("blood lsp: std-store ")
+    assert message.starts_with("luceX lsp: std-store ")
     assert message.contains(dir)
     assert message.contains(reason)
-    assert message.contains("restart blood lsp")
+    assert message.contains("restart luceX lsp")
 }
 
 priv fn st_assert_clean_diags(

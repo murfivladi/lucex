@@ -243,7 +243,7 @@ priv fn qv2_build_import_doc(
                     severity: blood.diag.Severity.Error,
                     code: "duplicate_definition",
                     head: "`$who` is claimed twice or against the wrong branch",
-                    end: "blood guide language",
+                    end: "luceX guide language",
                 }],
                 footer_count: 1u64,
             })
@@ -599,8 +599,8 @@ priv fn k2_build_test_doc(r: K2Receipt, strip: bool) -> Option<blood.diag.HumanD
                         let seeded = c.cases > 1u64 || r.source is (K2Input.Seeds | K2Input.Search) || c.tape || c.widths.len() > 0u64 || o.seed is Option.Some(_)
                         if seeded {
                             let search = if c.tape || c.widths.len() > 0u64 { " or `--fuzz 64`" } else { "" }
-                            notes.push("sweep more schedules with `blood test ${blood.runner.sim_shell_arg(c.name)} --seeds 0:64`$search")
-                            "blood test ${blood.runner.sim_shell_arg(c.name)} --seeds 0:64"
+                            notes.push("sweep more schedules with `luceX test ${blood.runner.sim_shell_arg(c.name)} --seeds 0:64`$search")
+                            "luceX test ${blood.runner.sim_shell_arg(c.name)} --seeds 0:64"
                         } else {
                             notes.push("if this flaked, parameterize the test with `(seed: u64)` and run `--seeds 0:64` to capture a replayable `bt1_` token")
                             ""

@@ -100,8 +100,8 @@ priv fn read_display_path(package_cache: Option<str>, path: str, mut memo: Map<s
     } else {
         let tag = parsed.hash_hex[0u64..12u64]
         match parsed.inner {
-            .Some(inner) => "<cached pkg $tag/$inner; use blood show NAME>"
-            .None => "<cached pkg $tag; use blood show NAME>"
+            .Some(inner) => "<cached pkg $tag/$inner; use luceX show NAME>"
+            .None => "<cached pkg $tag; use luceX show NAME>"
         }
     }
     memo.insert(path.clone(), out.clone())

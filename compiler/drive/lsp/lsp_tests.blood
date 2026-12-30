@@ -542,7 +542,7 @@ test "lsp_backend: mounted std-store hover and dot-call hover (frozen), local st
             return
         }
         assert bad_kind == .Error
-        assert bad_msg.starts_with("blood lsp: std-store ")
+        assert bad_msg.starts_with("luceX lsp: std-store ")
         assert bad_msg.contains("no-such-sysroot")
         assert !be_bad.std_loaded
     }
@@ -5923,7 +5923,7 @@ test "lsp_backend: retries refresh when store HEAD advances mid-read (#8922)" {
             assert be_same.scratch_db is .None
             match refused {
                 .ShowMessage { kind: .Error, message } => {
-                    assert message.starts_with("blood lsp: pin checkout failed:")
+                    assert message.starts_with("luceX lsp: pin checkout failed:")
                     assert message.contains(superseded_text)
                 }
                 _ => assert false
@@ -5995,7 +5995,7 @@ test "lsp_backend: retries refresh when store HEAD advances mid-read (#8922)" {
             assert be_post_same.scratch_db is .None
             match refused {
                 .ShowMessage { kind: .Error, message } => {
-                    assert message.starts_with("blood lsp: read open failed:")
+                    assert message.starts_with("luceX lsp: read open failed:")
                     assert message.contains(superseded_text)
                 }
                 _ => assert false

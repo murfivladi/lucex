@@ -90,7 +90,7 @@ priv fn std_inline_test_refusal(dir: str, files: view Vec<StdFile>) -> Option<st
         for row in files[i].rows {
             let kind = std_row_kind(row.form.view_of())
             if kind is .Invalid {
-                return Option<str>.Some("blood build --std-store: refusing to seal '${dir}': unreadable form tag for '${row.binding.label()}' in '${files[i].path}'\n")
+                return Option<str>.Some("luceX build --std-store: refusing to seal '${dir}': unreadable form tag for '${row.binding.label()}' in '${files[i].path}'\n")
             }
             if kind is .Test {
                 count += 1u64
@@ -102,7 +102,7 @@ priv fn std_inline_test_refusal(dir: str, files: view Vec<StdFile>) -> Option<st
         }
     }
     if count == 0u64 { return Option<str>.None }
-    Option<str>.Some("blood build --std-store: refusing to seal '${dir}': ${count} inline test(s) in shipped std/ (first: '${first_label}' in '${first_path}'); move them to *_tests.blood\n")
+    Option<str>.Some("luceX build --std-store: refusing to seal '${dir}': ${count} inline test(s) in shipped std/ (first: '${first_label}' in '${first_path}'); move them to *_tests.blood\n")
 }
 
 @derive(Copy, Eq)
@@ -132,7 +132,7 @@ priv fn k2_std_sync_fd(dest_fd: std.os.DirFd, label: str) -> Option<str> needs {
     try { std.os.DirFd.sync(dest_fd)? } catch {
         std.os.Errno { code } => {
             let kind = std.sys.io_of(code, label).kind
-            return Option<str>.Some("blood build --std-store: fsync $label: ${kind.message()}\n")
+            return Option<str>.Some("luceX build --std-store: fsync $label: ${kind.message()}\n")
         }
     }
     Option<str>.None
@@ -528,28 +528,28 @@ priv fn k2_std_publish_fd(
     staging_leaf: str,
 ) -> K2StdPublishResult needs { std.os.Libc, std.sys.Fs } {
     if !k2_std_is_single_leaf(staging_leaf) {
-        return K2StdPublishResult { stage: .None, err: Option<str>.Some("blood build --std-store: invalid staging directory name\n") }
+        return K2StdPublishResult { stage: .None, err: Option<str>.Some("luceX build --std-store: invalid staging directory name\n") }
     }
     if std.os.target() is .Windows | .Wasm {
         if !k2_std_same_dir(clean_dir, orig_id) {
-            return K2StdPublishResult { stage: .None, err: Option<str>.Some("blood build --std-store: refusing to publish '$clean_dir' (destination changed during publication)\n") }
+            return K2StdPublishResult { stage: .None, err: Option<str>.Some("luceX build --std-store: refusing to publish '$clean_dir' (destination changed during publication)\n") }
         }
         let staging = std.path.join_in(std.path.host_flavor(), clean_dir, staging_leaf)
         let err1 = try { std.sys.Fs.rename("${staging}/k2-std", "$clean_dir/k2-std")?; Option<str>.None } catch {
-            std.sys.IoError { kind, .. } => Option<str>.Some("blood build --std-store: publish '$clean_dir': ${kind.message()}\n")
+            std.sys.IoError { kind, .. } => Option<str>.Some("luceX build --std-store: publish '$clean_dir': ${kind.message()}\n")
         }
         if err1 is Option.Some(why) { return K2StdPublishResult { stage: .None, err: Option<str>.Some(why) } }
         if k2_std_sync_fd(dest_fd, clean_dir) is Option.Some(why) {
             return K2StdPublishResult { stage: .StoreOnly, err: Option<str>.Some(why) }
         }
         let err2 = try { std.sys.Fs.rename("${staging}/$K2_MANIFEST_NAME", "$clean_dir/$K2_MANIFEST_NAME")?; Option<str>.None } catch {
-            std.sys.IoError { kind, .. } => Option<str>.Some("blood build --std-store: publish '$clean_dir': ${kind.message()}\n")
+            std.sys.IoError { kind, .. } => Option<str>.Some("luceX build --std-store: publish '$clean_dir': ${kind.message()}\n")
         }
         if err2 is Option.Some(why) { return K2StdPublishResult { stage: .StoreOnly, err: Option<str>.Some(why) } }
         return K2StdPublishResult { stage: .StoreAndManifest, err: k2_std_sync_fd(dest_fd, clean_dir) }
     }
     let staging_fd = try { dest_fd.open_dir_at_nofollow(staging_leaf)? } catch {
-        std.os.Errno { .. } => return K2StdPublishResult { stage: .None, err: Option<str>.Some("blood build --std-store: staging directory changed or vanished\n") }
+        std.os.Errno { .. } => return K2StdPublishResult { stage: .None, err: Option<str>.Some("luceX build --std-store: staging directory changed or vanished\n") }
     }
     defer std.os.DirFd.close_quiet(move staging_fd)
     if std_store_chmod_fd(staging_fd, .GroupOtherReadable) is Option.Some(why) {
@@ -557,7 +557,7 @@ priv fn k2_std_publish_fd(
     }
     let k2_bytes = std.bytes.of_str("k2-std")
     let err1 = try { std.os.DirFd.rename_at_bytes(staging_fd, k2_bytes.view_of(), dest_fd, k2_bytes.view_of())?; Option<str>.None } catch {
-        std.os.Errno { code } => Option<str>.Some("blood build --std-store: publish '$clean_dir': ${std.sys.io_of(code, clean_dir).kind.message()}\n")
+        std.os.Errno { code } => Option<str>.Some("luceX build --std-store: publish '$clean_dir': ${std.sys.io_of(code, clean_dir).kind.message()}\n")
     }
     if err1 is Option.Some(why) { return K2StdPublishResult { stage: .None, err: Option<str>.Some(why) } }
     if k2_std_sync_fd(dest_fd, clean_dir) is Option.Some(why) {
@@ -566,7 +566,7 @@ priv fn k2_std_publish_fd(
     // The manifest is the commit point, not merely the last write.
     let man_bytes = std.bytes.of_str(K2_MANIFEST_NAME)
     let err2 = try { std.os.DirFd.rename_at_bytes(staging_fd, man_bytes.view_of(), dest_fd, man_bytes.view_of())?; Option<str>.None } catch {
-        std.os.Errno { code } => Option<str>.Some("blood build --std-store: publish '$clean_dir': ${std.sys.io_of(code, clean_dir).kind.message()}\n")
+        std.os.Errno { code } => Option<str>.Some("luceX build --std-store: publish '$clean_dir': ${std.sys.io_of(code, clean_dir).kind.message()}\n")
     }
     if err2 is Option.Some(why) { return K2StdPublishResult { stage: .StoreOnly, err: Option<str>.Some(why) } }
     K2StdPublishResult { stage: .StoreAndManifest, err: k2_std_sync_fd(dest_fd, clean_dir) }
@@ -653,11 +653,11 @@ priv fn k2_std_finish_dest(
 /// manifest last. Any refusal leaves the destination missing or empty as it was.
 fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: CliEnv) -> blood.diag.Rendered needs { std.os.Libc, std.sys.Fs, std.sys.Process } fails { NotFound, blood.drive_core.IoFailed, blood.drive_core.Corrupt, blood.Unsupported, std.sys.IoError, std.os.Errno } {
     if std_store_dest_refusal(mut disk, dir) is Option.Some(why) {
-        return blood.diag.Rendered { text: "blood build --std-store: refusing to write or seal '$dir' ($why); DIR is the output store (`blood build --std-store <OUT-DIR>`, not `blood build --std-store <SRC-DIR>` with `--db <OUT-DIR>` — reads std/ from '.'). Pass a missing or empty directory\n", code: 2u8 }
+        return blood.diag.Rendered { text: "luceX build --std-store: refusing to write or seal '$dir' ($why); DIR is the output store (`luceX build --std-store <OUT-DIR>`, not `luceX build --std-store <SRC-DIR>` with `--db <OUT-DIR>` — reads std/ from '.'). Pass a missing or empty directory\n", code: 2u8 }
     }
     let discovered_opt: Option<blood.drive_core.PkgProgram> = try blood.drive_core.pkg_discover_for(mut disk, src, blood.drive_core.LoadPurpose.Ordinary)
     let Option.Some(discovered) = discovered_opt else {
-        return blood.diag.Rendered { text: "blood build --std-store: run from the standard-library source checkout\n", code: 2u8 }
+        return blood.diag.Rendered { text: "luceX build --std-store: run from the standard-library source checkout\n", code: 2u8 }
     }
     let pkgs: Vec<blood.PkgMeta> = [
         blood.PkgMeta { id: blood.PackageId.of_root("std"), trust: blood.PackageTrust.Std, allow_ffi: false, root: "std", entry: "", name: "std" },
@@ -676,24 +676,24 @@ fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: 
         }
         let text: str = match ing_utf8_at(raw) {
             Result.Ok(value) => value,
-            Result.Err(at) => return blood.diag.Rendered { text: "blood build --std-store: refusing to seal '$dir': ${ing_utf8_why(f.path, at)}\n", code: 1u8 },
+            Result.Err(at) => return blood.diag.Rendered { text: "luceX build --std-store: refusing to seal '$dir': ${ing_utf8_why(f.path, at)}\n", code: 1u8 },
         }
         source_entries.push((f.path.clone(), blood.query.as_digest(blood.ingest.source_digest(text))))
         let _ = shipped.insert_str_view(f.path)
         ops.push(blood.ingest.DeltaOp.Upsert { unit: blood.ingest.SourceUnit { path: f.path.clone(), batch: f.batch.clone(), text } })
     }
-    if ops.len() == 0 { return blood.diag.Rendered { text: "blood build --std-store: no standard-library sources\n", code: 2u8 } }
+    if ops.len() == 0 { return blood.diag.Rendered { text: "luceX build --std-store: no standard-library sources\n", code: 2u8 } }
     let pkg_raw = match ing_read_checkout(mut disk, src, "std/package.blood", "${src}/std/package.blood", Option<u64>.Some(blood.drive_core.PKG_MANIFEST_MAX_BYTES))? {
         CheckoutRead.Bytes { bytes } => bytes
-        CheckoutRead.Missing => return blood.diag.Rendered { text: "blood build --std-store: run from the standard-library source checkout\n", code: 2u8 }
+        CheckoutRead.Missing => return blood.diag.Rendered { text: "luceX build --std-store: run from the standard-library source checkout\n", code: 2u8 }
         CheckoutRead.Refused { why } => fail blood.drive_core.IoFailed { path: "std/package.blood: $why", code: std.os.EINVAL }
     }
     let source_tree = std_source_tree_digest(blood_core.input_digest(pkg_raw.view_of()), move source_entries)
     let cand = blood.ingest.stage_projected(blood.ingest.IngestDelta { pkgs: move pkgs, ops }, blood.ingest.CommitRule.WhenClean, ingest_workers())?
     if cand.faults.len() != 0 {
-        return blood.diag.Rendered { text: "blood build --std-store: refusing to seal '$dir': ${cand.faults.len()} rejection(s) in std/ (first: ${cand.faults[0].path}); run `blood check std/`\n", code: 1u8 }
+        return blood.diag.Rendered { text: "luceX build --std-store: refusing to seal '$dir': ${cand.faults.len()} rejection(s) in std/ (first: ${cand.faults[0].path}); run `luceX check std/`\n", code: 1u8 }
     }
-    let files = k2_std_files(mut cand, shipped) ?? return blood.diag.Rendered { text: "blood build --std-store: refusing to seal '$dir': the standard library rows are not a complete trusted capture\n", code: 1u8 }
+    let files = k2_std_files(mut cand, shipped) ?? return blood.diag.Rendered { text: "luceX build --std-store: refusing to seal '$dir': the standard library rows are not a complete trusted capture\n", code: 1u8 }
     if std_inline_test_refusal(dir, files) is Option.Some(why) {
         return blood.diag.Rendered { text: why, code: 1u8 }
     }
@@ -702,11 +702,11 @@ fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: 
     let rows = query_std_rows(files)
     let rows_digest = query_std_rows_digest(files)
     let key = k2_row_key(env.identity.image, std_pkgs, paths, paths.len(), rows, rows_digest)
-    let bytes = query_std_cache_bytes(key, files) ?? return blood.diag.Rendered { text: "blood build --std-store: refusing to seal '$dir': the row pack exceeds its bounds\n", code: 1u8 }
+    let bytes = query_std_cache_bytes(key, files) ?? return blood.diag.Rendered { text: "luceX build --std-store: refusing to seal '$dir': the row pack exceeds its bounds\n", code: 1u8 }
     let clean_dir = std_store_trim_slashes(dir)
     let existed = K2StdExisted.Existing
     let dest_fd = try { k2_std_open_empty_dest(clean_dir, mut existed)? } catch {
-        K2StdDestFault { why } => return blood.diag.Rendered { text: "blood build --std-store: refusing to write or seal '$dir' ($why)\n", code: 1u8 }
+        K2StdDestFault { why } => return blood.diag.Rendered { text: "luceX build --std-store: refusing to write or seal '$dir' ($why)\n", code: 1u8 }
     }
     let orig_id = k2_std_fd_id(dest_fd)
     let staging_leaf = ""
@@ -714,7 +714,7 @@ fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: 
     let outcome = K2StdFinish.Rollback
     defer { k2_std_finish_dest(move dest_fd, outcome, clean_dir, staging_leaf, existed, published, orig_id) }
     if !k2_std_same_dir(clean_dir, orig_id) {
-        return blood.diag.Rendered { text: "blood build --std-store: refusing to write or seal '$dir' (destination changed during setup)\n", code: 1u8 }
+        return blood.diag.Rendered { text: "luceX build --std-store: refusing to write or seal '$dir' (destination changed during setup)\n", code: 1u8 }
     }
     staging_leaf = k2_std_make_staging_leaf(dest_fd)?
     let key_hex = std.text.to_hex(blood_core.packed(key))
@@ -725,7 +725,7 @@ fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: 
     let lib = QueryStd { dir: "", packages: std_pkgs.clone(), image: env.identity.image, key, paths: paths.clone(), files: Option<Vec<StdFile>>.Some(files), k2: true, rows, rows_digest, pack_digest, catalog: blood_core.ContentDigest.zero(), sources: blood_core.ContentDigest.zero(), source_tree }
     let path_count = paths.len()
     let manifest = {
-        let work_base = k2_std_work_base_for(orig_id) ?? return blood.diag.Rendered { text: "blood build --std-store: refusing to write or seal '$dir' (temporary scratch directory unavailable or matches std-store destination)\n", code: 1u8 }
+        let work_base = k2_std_work_base_for(orig_id) ?? return blood.diag.Rendered { text: "luceX build --std-store: refusing to write or seal '$dir' (temporary scratch directory unavailable or matches std-store destination)\n", code: 1u8 }
         let work_root = std.os.temp_dir(work_base, "k2-std-work")?
         defer { let _ = try std.os.remove_all(work_root) }
         let work_fd = std.os.DirFd.open_dir_nofollow(work_root)?
@@ -735,7 +735,7 @@ fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: 
         k2_std_write_new_at(bundle_fd, "std.pack", bytes.view_of())?
         k2_std_write_new_at(bundle_fd, "std.paths", path_raw.view_of())?
         if k2_std_sync_fd(bundle_fd, bundle) is Option.Some(why) { return blood.diag.Rendered { text: why, code: 1u8 } }
-        let (table, names, sources) = k2_std_build_genesis_at_fd(lib, bundle_fd, work_root) ?? return blood.diag.Rendered { text: "blood build --std-store: refusing to seal '$dir': the K2 genesis did not verify\n", code: 1u8 }
+        let (table, names, sources) = k2_std_build_genesis_at_fd(lib, bundle_fd, work_root) ?? return blood.diag.Rendered { text: "luceX build --std-store: refusing to seal '$dir': the K2 genesis did not verify\n", code: 1u8 }
         let catalog = blood_core.digest(STD_NAMES_DOMAIN, names.view_of())
         let sources_digest = blood_core.digest(STD_SOURCES_DOMAIN, sources.view_of())
         lib.catalog = catalog
@@ -754,15 +754,15 @@ fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: 
         let target = blood.query.CloseTarget { triple: blood.drive_core.host_target_triple(), runtime: table.summary.runtime.clone() }
         q.parameters.insert(blood.query.close_target_key(), blood_core.packed(target))
         if k2_std_proofs_at_fd(lib, bundle_fd, work_root, work_fd, q) is .None {
-            return blood.diag.Rendered { text: "blood build --std-store: refusing to seal '$dir': the K2 library did not certify clean\n", code: 1u8 }
+            return blood.diag.Rendered { text: "luceX build --std-store: refusing to seal '$dir': the K2 library did not certify clean\n", code: 1u8 }
         }
         let closed_std = match k2_std_archive_at_fd(lib, bundle_fd, work_root, q, table.summary.runtime, env.identity.emitter, move sources) {
             .Ok(reused) => reused
-            .Err(why) => return blood.diag.Rendered { text: "blood build --std-store: refusing to seal '$dir': std archive: $why\n", code: 1u8 }
+            .Err(why) => return blood.diag.Rendered { text: "luceX build --std-store: refusing to seal '$dir': std archive: $why\n", code: 1u8 }
         }
         let dev_runtime = match k2_std_dev_runtime_at_fd(lib, bundle_fd, bundle, work_root, q, table.summary.runtime, env.identity.emitter, move closed_std) {
             .Ok(opt) => opt
-            .Err(why) => return blood.diag.Rendered { text: "blood build --std-store: refusing to seal '$dir': dev runtime: $why\n", code: 1u8 }
+            .Err(why) => return blood.diag.Rendered { text: "luceX build --std-store: refusing to seal '$dir': dev runtime: $why\n", code: 1u8 }
         }
         K2StdManifest {
             key: seal, row_key: key, image: env.identity.image, packages: move std_pkgs, paths: move paths, files: path_count, rows, rows_digest,
@@ -791,7 +791,7 @@ fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: 
     // reader never meets a `0600` file. Write bits stay until after the rename because
     // APFS refuses to rename a directory that is no longer writable.
     if !k2_std_same_dir(clean_dir, orig_id) {
-        return blood.diag.Rendered { text: "blood build --std-store: refusing to publish '$dir' (destination changed during staging)\n", code: 1u8 }
+        return blood.diag.Rendered { text: "luceX build --std-store: refusing to publish '$dir' (destination changed during staging)\n", code: 1u8 }
     }
     let pub_res = k2_std_publish_fd(dest_fd, clean_dir, orig_id, staging_leaf)
     published = pub_res.stage
@@ -806,7 +806,7 @@ fn build_query_std_in(mut disk: blood.drive_core.Disk, src: str, dir: str, env: 
     if seal_published_std_store_fd(dest_fd, "k2-std", K2_MANIFEST_NAME) is Option.Some(why) { return blood.diag.Rendered { text: why, code: 1u8 } }
     if k2_std_sync_fd(dest_fd, clean_dir) is Option.Some(why) { return blood.diag.Rendered { text: why, code: 1u8 } }
     if !k2_std_same_dir(clean_dir, orig_id) {
-        return blood.diag.Rendered { text: "blood build --std-store: refusing to commit '$dir' (destination changed during publication)\n", code: 1u8 }
+        return blood.diag.Rendered { text: "luceX build --std-store: refusing to commit '$dir' (destination changed during publication)\n", code: 1u8 }
     }
     outcome = K2StdFinish.Commit
     let doc: Option<blood.diag.HumanDoc> = if env.fmt is .Tty { .Some(.Clean { verb: "sealed", subject: "std-store", extra: "${view_count_word(path_count, "source file", "source files")} · $dir" }) } else { .None }

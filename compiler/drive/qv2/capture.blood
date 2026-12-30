@@ -284,7 +284,7 @@ priv fn query_v2_load_member_hint(mut disk: blood.drive_core.Disk, dir: str, lau
     }
     let safe_dir = qv2_sanitize_ctrl(dir)
     let safe_ws = qv2_sanitize_ctrl(ws_label)
-    Option<str>.Some { value: "hint: '${safe_dir}' is a member of workspace '${safe_ws}'; run `blood load .` from the workspace root so sibling dependencies resolve" }
+    Option<str>.Some { value: "hint: '${safe_dir}' is a member of workspace '${safe_ws}'; run `luceX load .` from the workspace root so sibling dependencies resolve" }
 }
 
 /// Refusal raised when an explicit store (`--db` or `BLOOD_DB`) resolves to a different existing
@@ -326,7 +326,7 @@ priv fn query_v2_resolve_root_from(
                 let safe_db = qv2_sanitize_ctrl(db)
                 let safe_rec = qv2_sanitize_ctrl(resolved)
                 let safe_here = qv2_sanitize_ctrl(here)
-                let text = "$db_label '$safe_db' belongs to workspace '$safe_rec' (running in '$safe_here'); use a fresh --db or run `blood load .` from '$safe_here' with the same $db_label to rebind it"
+                let text = "$db_label '$safe_db' belongs to workspace '$safe_rec' (running in '$safe_here'); use a fresh --db or run `luceX load .` from '$safe_here' with the same $db_label to rebind it"
                 fail CheckoutRootMismatch { recorded: resolved, here, text }
             }
             return (resolved, .None)

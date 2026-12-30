@@ -291,7 +291,7 @@ priv fn check_batches_equivalent(
                 return .Some((at, "batch `${b.name}` mixes production and canonical test file `$tp` without `.Test`; dropping `batches:` moves test files into the inferred `.Test` batch"))
             }
             if first_test is .Some(tp) {
-                return .Some((at, "batch `${b.name}` uses `marks: [.Leaf]` without `.Test` on canonical test file `$tp`; ordinary builds currently load it, and dropping `batches:` moves it into the inferred `.Test` batch (verify with `blood build` that no production or downstream code references it, then remove `batches:` manually)"))
+                return .Some((at, "batch `${b.name}` uses `marks: [.Leaf]` without `.Test` on canonical test file `$tp`; ordinary builds currently load it, and dropping `batches:` moves it into the inferred `.Test` batch (verify with `luceX build` that no production or downstream code references it, then remove `batches:` manually)"))
             }
             if first_prod is .Some(_) {
                 return .Some((at, "batch `${b.name}` uses `marks: [.Leaf]` on non-test files; verify no caller relies on `.Leaf` isolation and remove `batches:` manually"))

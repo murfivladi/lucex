@@ -924,7 +924,7 @@ test "K2 selection: orthogonal release and guard combine and reject VM" {
     assert selected_rerun_flags(.Native, .Off, compiler.Sanitizer.Address) == "--engine native --asan"
     assert selected_rerun_flags(.Release, .Off, compiler.Sanitizer.Thread) == "--engine native --release --tsan"
     assert selected_rerun_flags(.Release, .Off, compiler.Sanitizer.Undefined) == "--engine native --release --ubsan"
-    assert selected_rerun_cmd("sim.case", .Auto, .Off, compiler.Sanitizer.None) == "blood test sim.case"
+    assert selected_rerun_cmd("sim.case", .Auto, .Off, compiler.Sanitizer.None) == "luceX test sim.case"
 }
 
 test "K2 selection: sanitizers force LLVM native/release, bump timeout, and reject VM/guard" {
@@ -1113,7 +1113,7 @@ test "VM observe_vm_cases marks an unconfirmed guided failure with TestStopNote.
     assert o.confirmations == 1u64
     assert o.seed == .Some(7u64)
     assert o.detail == "guided case failed; strict tape could not be confirmed"
-    assert o.rerun == "blood test sim.case --fuzz 1 --engine vm"
+    assert o.rerun == "luceX test sim.case --fuzz 1 --engine vm"
     let confirmed = pw_run_module(ste_unconfirmed_guided_module(.Trap), true, p)?
     assert confirmed.stop is .Failed
     assert confirmed.stop_note is TestStopNote.None
@@ -1126,33 +1126,33 @@ test "timeout rerun hints double limit and use --timeout only when CLI accepts i
     single.limit_ms = 30000u64
     let nat_to = TestObservation { engine: .Native, stop: .Timeout, ran: 1u64 }
     observed_failure(mut nat_to, single, 0u64, single.effective_guard(), single.sanitizer)
-    assert nat_to.rerun == "blood test sim.case --engine native --timeout='sim.case=60'"
+    assert nat_to.rerun == "luceX test sim.case --engine native --timeout='sim.case=60'"
 
     single.limit_ms = 1000u64
     let nat_fail = TestObservation { engine: .Native, stop: .Failed, ran: 1u64 }
     observed_failure(mut nat_fail, single, 0u64, single.effective_guard(), single.sanitizer)
-    assert nat_fail.rerun == "blood test sim.case --engine native"
+    assert nat_fail.rerun == "luceX test sim.case --engine native"
 
     let vm_plain = TestObservation { engine: .Vm, stop: .Complete, ran: 1u64 }
     vm_timeout(mut vm_plain, single, TestPolicy { engine: .Vm }, 0u64)
-    assert vm_plain.rerun == "blood test sim.case --engine vm --timeout='sim.case=2'"
+    assert vm_plain.rerun == "luceX test sim.case --engine vm --timeout='sim.case=2'"
 
     let vm_traced = TestObservation { engine: .Vm, stop: .Complete, ran: 1u64 }
     vm_timeout(mut vm_traced, single, TestPolicy { engine: .Vm, trace: true }, 0u64)
-    assert vm_traced.rerun == "blood test sim.case --engine vm --trace --timeout='sim.case=2'"
+    assert vm_traced.rerun == "luceX test sim.case --engine vm --trace --timeout='sim.case=2'"
 
     let seeded = pw_resolve(pw_link(.Pure, blood.query.TestCasePlan.seeded([], false)), TestPolicy {})?
     seeded.limit_ms = 5000u64
     let seed_to = TestObservation { engine: .Native, stop: .Timeout, ran: 1u64 }
     observed_failure(mut seed_to, seeded, 7u64, seeded.effective_guard(), seeded.sanitizer)
     assert seed_to.seed == .Some(7u64)
-    assert seed_to.rerun == "blood test sim.case --seeds 7:1 --engine native --timeout='sim.case=10'"
+    assert seed_to.rerun == "luceX test sim.case --seeds 7:1 --engine native --timeout='sim.case=10'"
 
     let rep_tok = std.tape.Replay { suite: "sim.case", seed: 11u64, draws: [] }
     let rep_to = TestObservation { engine: .Vm, stop: .Complete, ran: 1u64 }
     vm_timeout(mut rep_to, seeded, TestPolicy { engine: .Vm, source: .Replay(rep_tok) }, 11u64)
     assert rep_to.seed == .Some(11u64)
-    assert rep_to.rerun.starts_with("blood test --replay ")
+    assert rep_to.rerun.starts_with("luceX test --replay ")
     assert rep_to.rerun.ends_with(" --engine vm --timeout='sim.case=10'") && !rep_to.rerun.contains("BLOOD_TEST_TIMEOUT_MS")
 }
 
@@ -1161,25 +1161,25 @@ test "rerun builders emit orthogonal --release and --guard flags instead of remo
     rel_uf.limit_ms = 5000u64
     let o_fail = TestObservation { engine: rel_uf.engine, stop: .Failed, ran: 1u64 }
     observed_failure(mut o_fail, rel_uf, 0u64, rel_uf.effective_guard(), rel_uf.sanitizer)
-    assert o_fail.rerun == "blood test sim.case --engine native --release --guard=underflow"
+    assert o_fail.rerun == "luceX test sim.case --engine native --release --guard=underflow"
     let o_to = TestObservation { engine: rel_uf.engine, stop: .Timeout, ran: 1u64 }
     observed_failure(mut o_to, rel_uf, 0u64, rel_uf.effective_guard(), rel_uf.sanitizer)
-    assert o_to.rerun == "blood test sim.case --engine native --release --guard=underflow --timeout='sim.case=10'"
+    assert o_to.rerun == "luceX test sim.case --engine native --release --guard=underflow --timeout='sim.case=10'"
 
     let seeded_g = pw_resolve(pw_link(.Pure, blood.query.TestCasePlan.seeded([], false)), TestPolicy { guard: .On })?
     seeded_g.limit_ms = 5000u64
     let s_fail = TestObservation { engine: seeded_g.engine, stop: .Failed }
     finish_seeded_native_fail(mut s_fail, seeded_g, 7u64, seeded_g.effective_guard(), seeded_g.sanitizer)
-    assert s_fail.rerun.starts_with("blood test --replay ") && s_fail.rerun.ends_with(" --engine native --guard")
+    assert s_fail.rerun.starts_with("luceX test --replay ") && s_fail.rerun.ends_with(" --engine native --guard")
     assert !s_fail.rerun.contains("--engine guarded")
     let s_to = TestObservation { engine: seeded_g.engine, stop: .Timeout }
     finish_seeded_native_fail(mut s_to, seeded_g, 7u64, seeded_g.effective_guard(), seeded_g.sanitizer)
-    assert s_to.rerun.starts_with("blood test --replay ") && s_to.rerun.ends_with(" --engine native --guard --timeout='sim.case=10'")
+    assert s_to.rerun.starts_with("luceX test --replay ") && s_to.rerun.ends_with(" --engine native --guard --timeout='sim.case=10'")
 
     let rel_asan = pw_resolve(pw_link(.Pure, blood.query.TestCasePlan.single()), TestPolicy { release: true, sanitizer: compiler.Sanitizer.Address })?
     let a_fail = TestObservation { engine: rel_asan.engine, stop: .Failed, ran: 1u64 }
     observed_failure(mut a_fail, rel_asan, 0u64, rel_asan.effective_guard(), rel_asan.sanitizer)
-    assert a_fail.rerun == "blood test sim.case --engine native --release --asan"
+    assert a_fail.rerun == "luceX test sim.case --engine native --release --asan"
     assert !a_fail.rerun.contains("--engine release")
 }
 
@@ -1206,7 +1206,7 @@ test "rerun builders pass path-like and flag-like test names via --exact -k" {
         let t = SelectedTest { name: name.clone(), ..base.clone() }
         let obs = TestObservation { engine: .Native, stop: .Failed, ran: 1u64 }
         observed_failure(mut obs, t, 0u64, .Off, compiler.Sanitizer.None)
-        assert obs.rerun == "blood test $want --engine native"
+        assert obs.rerun == "luceX test $want --engine native"
     }
 
     let seeded_base = pw_resolve(
@@ -1216,21 +1216,21 @@ test "rerun builders pass path-like and flag-like test names via --exact -k" {
     let seeded = SelectedTest { name: "GET /", limit_ms: 5000u64, ..seeded_base }
     let s_obs = TestObservation { engine: .Native, stop: .Failed, ran: 1u64 }
     observed_failure(mut s_obs, seeded, 7u64, .Off, compiler.Sanitizer.None)
-    assert s_obs.rerun == "blood test --exact -k 'GET /' --seeds 7:1 --engine native"
+    assert s_obs.rerun == "luceX test --exact -k 'GET /' --seeds 7:1 --engine native"
     let camp = native_prop_campaign_rerun(
         seeded, TestPolicy {}, .Native, .Off, compiler.Sanitizer.None,
     )
-    assert camp == "blood test --exact -k 'GET /' --engine native"
+    assert camp == "luceX test --exact -k 'GET /' --engine native"
 
     let zp = TestObservation { engine: .Vm, stop: .Complete, ran: 1u64 }
     vm_timeout(mut zp, seeded, TestPolicy { engine: .Vm }, 0u64, true)
-    assert zp.rerun == "blood test --exact -k 'GET /' --trials 1 --engine vm --timeout='GET /=10'"
+    assert zp.rerun == "luceX test --exact -k 'GET /' --trials 1 --engine vm --timeout='GET /=10'"
 
     // `--trace` forbids `-k` and requires a positional target, so traced reruns stay positional.
     let traced_t = SelectedTest { name: "foo.blood", limit_ms: 5000u64, ..base }
     let tr = TestObservation { engine: .Vm, stop: .Complete, ran: 1u64 }
     vm_timeout(mut tr, traced_t, TestPolicy { engine: .Vm, trace: true }, 0u64)
-    let want_tr = "blood test foo.blood --engine vm --trace --timeout='foo.blood=10'"
+    let want_tr = "luceX test foo.blood --engine vm --trace --timeout='foo.blood=10'"
     assert tr.rerun == want_tr
 
     let dep_t = SelectedTest {
@@ -1238,7 +1238,7 @@ test "rerun builders pass path-like and flag-like test names via --exact -k" {
     }
     let dep_obs = TestObservation { engine: .Native, stop: .Failed, ran: 1u64 }
     observed_failure(mut dep_obs, dep_t, 2u64, .Off, compiler.Sanitizer.None)
-    let want_dep = "blood test 'std/sim/fs tests.blood' --exact -k 'sim.clamp /'"
+    let want_dep = "luceX test 'std/sim/fs tests.blood' --exact -k 'sim.clamp /'"
     assert dep_obs.rerun == "$want_dep --seeds 2:1 --engine native"
     assert rerun_target_arg("cpu.Linux/Windows", "std/cpu_tests.blood") == "cpu.Linux/Windows"
 }
@@ -1258,37 +1258,37 @@ test "b2834: resolved policy guard and sanitizer reach rerun commands when test 
 
     let g_fail = TestObservation { engine: .Native, stop: .Failed, ran: 1u64 }
     observed_failure(mut g_fail, single, 0u64, resolved_guard(single, pg), resolved_sanitizer(single, pg))
-    assert g_fail.rerun == "blood test sim.case --engine native --guard=underflow"
+    assert g_fail.rerun == "luceX test sim.case --engine native --guard=underflow"
     let s_fail = TestObservation { engine: .Native, stop: .Failed, ran: 1u64 }
     observed_failure(mut s_fail, single, 0u64, resolved_guard(single, ps), resolved_sanitizer(single, ps))
-    assert s_fail.rerun == "blood test sim.case --engine native --asan"
+    assert s_fail.rerun == "luceX test sim.case --engine native --asan"
 
     let seed_g = TestObservation { engine: .Native, stop: .Failed }
     observed_failure(mut seed_g, seeded, 7u64, resolved_guard(seeded, pg), resolved_sanitizer(seeded, pg))
     assert seed_g.seed == .Some(7u64)
-    assert seed_g.rerun == "blood test sim.case --seeds 7:1 --engine native --guard=underflow"
+    assert seed_g.rerun == "luceX test sim.case --seeds 7:1 --engine native --guard=underflow"
     let seed_s = TestObservation { engine: .Native, stop: .Failed }
     observed_failure(mut seed_s, seeded, 7u64, resolved_guard(seeded, ps), resolved_sanitizer(seeded, ps))
-    assert seed_s.rerun == "blood test sim.case --seeds 7:1 --engine native --asan"
+    assert seed_s.rerun == "luceX test sim.case --seeds 7:1 --engine native --asan"
 
     let row = std.sys.Output { status: std.sys.Exit.Code { code: 1 }, stdout: "", stderr: "", timed_out: false, elapsed_ms: 3 }
     let result = c3_exit_outcome(row, "", row.elapsed_ms, single.limit_ms)
     let ac_g = TestObservation { engine: .Native, stop: .Complete }
     observe_child(mut ac_g, single, 0, result, row, false, resolved_guard(single, pg), resolved_sanitizer(single, pg))
-    assert ac_g.stop is .Failed && ac_g.rerun == "blood test sim.case --engine native --guard=underflow"
+    assert ac_g.stop is .Failed && ac_g.rerun == "luceX test sim.case --engine native --guard=underflow"
     let ac_s = TestObservation { engine: .Native, stop: .Complete }
     observe_child(mut ac_s, single, 0, result, row, false, resolved_guard(single, ps), resolved_sanitizer(single, ps))
-    assert ac_s.stop is .Failed && ac_s.rerun == "blood test sim.case --engine native --asan"
+    assert ac_s.stop is .Failed && ac_s.rerun == "luceX test sim.case --engine native --asan"
 
     let fs_g = TestObservation { engine: .Native, stop: .Failed }
     finish_seeded_native_fail(mut fs_g, seeded, 7u64, resolved_guard(seeded, pg), resolved_sanitizer(seeded, pg))
-    assert fs_g.rerun.starts_with("blood test --replay ") && fs_g.rerun.ends_with(" --engine native --guard=underflow")
+    assert fs_g.rerun.starts_with("luceX test --replay ") && fs_g.rerun.ends_with(" --engine native --guard=underflow")
     let fs_s = TestObservation { engine: .Native, stop: .Failed }
     finish_seeded_native_fail(mut fs_s, seeded, 7u64, resolved_guard(seeded, ps), resolved_sanitizer(seeded, ps))
-    assert fs_s.rerun.starts_with("blood test --replay ") && fs_s.rerun.ends_with(" --engine native --asan")
+    assert fs_s.rerun.starts_with("luceX test --replay ") && fs_s.rerun.ends_with(" --engine native --asan")
     let fs_to = TestObservation { engine: .Native, stop: .Timeout }
     finish_seeded_native_fail(mut fs_to, seeded, 7u64, resolved_guard(seeded, pg), resolved_sanitizer(seeded, pg))
-    assert fs_to.rerun.starts_with("blood test --replay ") && fs_to.rerun.ends_with(" --engine native --guard=underflow --timeout='sim.case=10'")
+    assert fs_to.rerun.starts_with("luceX test --replay ") && fs_to.rerun.ends_with(" --engine native --guard=underflow --timeout='sim.case=10'")
 
     // Vice versa: overrides already on `t` survive when `p` has none.
     let tg = pw_resolve(pw_link(.Pure, blood.query.TestCasePlan.seeded([], false)), TestPolicy { engine: .Guarded, guard: .Underflow })?
@@ -1299,10 +1299,10 @@ test "b2834: resolved policy guard and sanitizer reach rerun commands when test 
     assert resolved_sanitizer(ts, plain) == compiler.Sanitizer.Address
     let v_g = TestObservation { engine: tg.engine, stop: .Failed }
     finish_seeded_native_fail(mut v_g, tg, 7u64, resolved_guard(tg, plain), resolved_sanitizer(tg, plain))
-    assert v_g.rerun.starts_with("blood test --replay ") && v_g.rerun.ends_with(" --engine native --guard=underflow")
+    assert v_g.rerun.starts_with("luceX test --replay ") && v_g.rerun.ends_with(" --engine native --guard=underflow")
     let v_s = TestObservation { engine: ts.engine, stop: .Failed, ran: 1u64 }
     observed_failure(mut v_s, ts, 0u64, resolved_guard(ts, plain), resolved_sanitizer(ts, plain))
-    assert v_s.rerun == "blood test sim.case --engine native --release --asan"
+    assert v_s.rerun == "luceX test sim.case --engine native --release --asan"
 
     // VM rerun hints never carry guard/sanitizer overrides: the BIR VM does not apply them.
     let vm_p = TestPolicy { engine: .Vm, guard: .On, sanitizer: compiler.Sanitizer.Address }
@@ -1316,12 +1316,12 @@ test "b2834: resolved policy guard and sanitizer reach rerun commands when test 
     let _ = observe_failure(
         mut vm_fail, vm_single, vm_p, vm_m, mut vm_ix, vm_budget, vm_end, at, [],
     )
-    assert vm_fail.stop is .Failed && vm_fail.rerun == "blood test sim.case --engine vm"
+    assert vm_fail.stop is .Failed && vm_fail.rerun == "luceX test sim.case --engine vm"
     let vm_seed = pw_resolve(pw_link(.Pure, blood.query.TestCasePlan.seeded([], false)), TestPolicy { engine: .Vm })?
     vm_seed.limit_ms = 5000u64
     let vm_to = TestObservation { engine: .Vm, stop: .Complete, ran: 1u64 }
     vm_timeout(mut vm_to, vm_seed, vm_p, 7u64)
-    assert vm_to.seed == .Some(7u64) && vm_to.rerun == "blood test sim.case --seeds 7:1 --engine vm --timeout='sim.case=10'"
+    assert vm_to.seed == .Some(7u64) && vm_to.rerun == "luceX test sim.case --seeds 7:1 --engine vm --timeout='sim.case=10'"
     assert resolved_guard(single, TestPolicy { engine: .Guarded, guard: .Off }) is .On
     single.guard = .On
     assert resolved_guard(single, TestPolicy { guard: .Underflow }) is .Underflow
@@ -1750,7 +1750,7 @@ test "observe_failure rerun uses reduced replay token, falls back to original, a
     let want_orig = std.tape.replay_token("sim.case", shrink_seed, [shrink_draw])
     let want_red = std.tape.replay_token("sim.case", shrink_seed, [201u64])
     assert shrunk.stop is .Failed && shrunk.original == want_orig && shrunk.reduced == want_red
-    assert shrunk.rerun == "blood test --replay $want_red --engine vm"
+    assert shrunk.rerun == "luceX test --replay $want_red --engine vm"
 
     // 2. Shell quoting still applies when the reduced token carries spaces or quotes.
     let spaced_name = "sim.case 'with space'"
@@ -1758,21 +1758,21 @@ test "observe_failure rerun uses reduced replay token, falls back to original, a
     let spaced = pw_observe(t_spaced, p_shrink, m)
     let want_spaced_red = std.tape.replay_token(spaced_name, shrink_seed, [201u64])
     assert spaced.stop is .Failed && spaced.reduced == want_spaced_red && spaced.original != want_spaced_red
-    assert spaced.rerun == "blood test --replay ${sim_shell_arg(want_spaced_red)} --engine vm"
+    assert spaced.rerun == "luceX test --replay ${sim_shell_arg(want_spaced_red)} --engine vm"
 
     // 3. Guided search failure uses the reduced token once shrunk.
     let p_search = TestPolicy { engine: .Vm, trusted_tape: true, source: .Search(FuzzGuidedPlan { seed: shrink_seed, runs: 1u64, secs: 0u64 }), shrink_probes: 192u64 }
     let t_search = resolve_selected_test("sim.case", id, link.request.target, link, p_search, .Implicit)?
     let searched = pw_observe(t_search, p_search, m)
     assert searched.stop is .Failed && searched.original == want_orig && searched.reduced == want_red
-    assert searched.rerun == "blood test --replay $want_red --engine vm"
+    assert searched.rerun == "luceX test --replay $want_red --engine vm"
 
     // 4. Shrinking disabled (probe budget 0) keeps the original token.
     let p_off = TestPolicy { engine: .Vm, trusted_tape: true, source: .Seeds(SimSpan { start: shrink_seed, count: 1u64 }), shrink_probes: 0u64 }
     let t_off = resolve_selected_test("sim.case", id, link.request.target, link, p_off, .Implicit)?
     let no_budget = pw_observe(t_off, p_off, m)
     assert no_budget.stop is .Failed && no_budget.probes == 0u64 && no_budget.reduced == ""
-    assert no_budget.original == want_orig && no_budget.rerun == "blood test --replay $want_orig --engine vm"
+    assert no_budget.original == want_orig && no_budget.rerun == "luceX test --replay $want_orig --engine vm"
 
     // 5. Already-minimal failure (probes spent, zero accepted shrinks) keeps the original token.
     let p_min = TestPolicy { engine: .Vm, trusted_tape: true, source: .Seeds(SimSpan { start: min_seed, count: 1u64 }), shrink_probes: 192u64 }
@@ -1780,7 +1780,7 @@ test "observe_failure rerun uses reduced replay token, falls back to original, a
     let already_min = pw_observe(t_min, p_min, m)
     let want_min = std.tape.replay_token("sim.case", min_seed, [201u64])
     assert already_min.stop is .Failed && already_min.probes > 0u64 && already_min.reduced == ""
-    assert already_min.original == want_min && already_min.rerun == "blood test --replay $want_min --engine vm"
+    assert already_min.original == want_min && already_min.rerun == "luceX test --replay $want_min --engine vm"
 
     // 6. Explicit --replay skips shrinking and uses the replayed token (with and without --trace).
     let witness = std.tape.decode_token(want_red)?
@@ -1788,20 +1788,20 @@ test "observe_failure rerun uses reduced replay token, falls back to original, a
     let t_rep = resolve_selected_test("sim.case", id, link.request.target, link, p_rep, .Implicit)?
     let replayed = pw_observe(t_rep, p_rep, m)
     assert replayed.stop is .Failed && replayed.probes == 0u64 && replayed.reduced == ""
-    assert replayed.original == want_red && replayed.rerun == "blood test --replay $want_red --engine vm"
+    assert replayed.original == want_red && replayed.rerun == "luceX test --replay $want_red --engine vm"
 
     let p_rep_trace = TestPolicy { engine: .Vm, trusted_tape: true, source: .Replay(witness), trace: true, shrink_probes: 192u64 }
     let t_rep_trace = resolve_selected_test("sim.case", id, link.request.target, link, p_rep_trace, .Implicit)?
     let replayed_trace = pw_observe(t_rep_trace, p_rep_trace, m)
     assert replayed_trace.stop is .Failed && replayed_trace.probes == 0u64 && replayed_trace.reduced == ""
-    assert replayed_trace.original == want_red && replayed_trace.rerun == "blood test --replay $want_red --engine vm --trace"
+    assert replayed_trace.original == want_red && replayed_trace.rerun == "luceX test --replay $want_red --engine vm --trace"
 
     // 7. Traced single-seed, single-case, and returned-error failures keep original and preserve --trace.
     let p_trace = TestPolicy { engine: .Vm, trusted_tape: true, source: .Seeds(SimSpan { start: shrink_seed, count: 1u64 }), trace: true, shrink_probes: 192u64 }
     let t_trace = resolve_selected_test("sim.case", id, link.request.target, link, p_trace, .Implicit)?
     let traced = pw_observe(t_trace, p_trace, m)
     assert traced.stop is .Failed && traced.probes == 0u64 && traced.reduced == ""
-    assert traced.original == want_orig && traced.rerun == "blood test --replay $want_orig --engine vm --trace"
+    assert traced.original == want_orig && traced.rerun == "luceX test --replay $want_orig --engine vm --trace"
 
     let ix = blood.eval.test_index(m)
     let none_at: Option<(u32, Option<u32>)> = .None
@@ -1812,7 +1812,7 @@ test "observe_failure rerun uses reduced replay token, falls back to original, a
         mut err_obs, t_shrink, p_shrink, m, mut ix, err_budget, err_end, none_at, [],
     )
     assert err_obs.stop is .Failed && err_obs.probes == 0u64 && err_obs.reduced == ""
-    assert err_obs.original == want_orig && err_obs.rerun == "blood test --replay $want_orig --engine vm"
+    assert err_obs.original == want_orig && err_obs.rerun == "luceX test --replay $want_orig --engine vm"
 
     let err_trace_obs = TestObservation { engine: .Vm, stop: .Complete, ran: 1u64 }
     let err_trace_end = SimEnd.Errored { seed: shrink_seed, draws: [shrink_draw], tag: 1 }
@@ -1820,7 +1820,7 @@ test "observe_failure rerun uses reduced replay token, falls back to original, a
         mut err_trace_obs, t_trace, p_trace, m, mut ix, err_budget, err_trace_end, none_at, [],
     )
     assert err_trace_obs.stop is .Failed && err_trace_obs.probes == 0u64 && err_trace_obs.reduced == ""
-    assert err_trace_obs.original == want_orig && err_trace_obs.rerun == "blood test --replay $want_orig --engine vm --trace"
+    assert err_trace_obs.original == want_orig && err_trace_obs.rerun == "luceX test --replay $want_orig --engine vm --trace"
 
     let single_link = pw_link(.Pure, blood.query.TestCasePlan.single())
     let p_single_trace = TestPolicy { engine: .Vm, trace: true }
@@ -1830,7 +1830,7 @@ test "observe_failure rerun uses reduced replay token, falls back to original, a
     let _ = observe_failure(
         mut single_obs, t_single, p_single_trace, m, mut ix, err_budget, single_end, none_at, [],
     )
-    assert single_obs.stop is .Failed && single_obs.rerun == "blood test sim.case --engine vm --trace"
+    assert single_obs.stop is .Failed && single_obs.rerun == "luceX test sim.case --engine vm --trace"
 
     // 8. Property test shrunk failure uses the reduced token.
     let prop_seed = 0u64
@@ -1845,7 +1845,7 @@ test "observe_failure rerun uses reduced replay token, falls back to original, a
     let prop_obs = pw_observe(t_prop, p_prop, ste_prop_tag_module())
     let want_prop_red = std.tape.replay_token("sim.case", prop_seed, [50u64])
     assert prop_obs.stop is .Failed && prop_obs.reduced == want_prop_red
-    assert prop_obs.rerun == "blood test --replay $want_prop_red --engine vm"
+    assert prop_obs.rerun == "luceX test --replay $want_prop_red --engine vm"
 }
 
 priv fn pw_singleton_bundle(t: SelectedTest) -> blood.query.ClosedBundle {

@@ -350,7 +350,7 @@ priv fn k2_show_miss(read: K2Read, name: str, near: Vec<str>, parents: Vec<str>,
         let shown = show_head(ns_members, SHOW_NEAR_CAP)
         let more: str = if ns_members.len() > SHOW_NEAR_CAP { " (and ${ns_members.len() - SHOW_NEAR_CAP} more)" } else { "" }
         let preview = "${std.text.join(shown, ", ")}$more"
-        let what = "definition `$name` — `$ns_name` is a namespace (${ns_members.len()} ${noun}); run `blood map $ns_name` to list it; contains: $preview"
+        let what = "definition `$name` — `$ns_name` is a namespace (${ns_members.len()} ${noun}); run `luceX map $ns_name` to list it; contains: $preview"
         return blood.diag.render_store_error(blood.diag.StoreError.NotFound { what }, fmt)
     }
     let line = "definition `$name` — branch ${read.branch} has no such definition"

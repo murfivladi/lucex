@@ -215,7 +215,7 @@ test "drive: cold store mkdir ENOSPC and dangling symlink surface parent error d
     }
 }
 
-test "drive: pathless write_at and sync ENOSPC preserve failing store filename in blood check and blood build" {
+test "drive: pathless write_at and sync ENOSPC preserve failing store filename in luceX check and luceX build" {
     provide { std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess, std.os.Libc } {
         let tmp = std.r#test.TempDir.with_prefix("enospc-write")?
         defer { tmp.close() ?? () }

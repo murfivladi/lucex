@@ -39,7 +39,7 @@ priv fn trl_sample_receipt() -> K2Receipt {
         seed: Option<u64>.Some(42u64),
         original: "bt1_orig_token",
         reduced: "bt1_shrunk_token",
-        rerun: "blood test --replay bt1_orig_token --engine vm",
+        rerun: "luceX test --replay bt1_orig_token --engine vm",
         stdout: "hello stdout\n",
         stderr: "boom stderr",
     })
@@ -49,7 +49,7 @@ priv fn trl_sample_receipt() -> K2Receipt {
         ran: 1u64,
         detail: "case timed out after 5000 ms",
         original: "bt1_only_orig",
-        rerun: "BLOOD_TEST_TIMEOUT_MS=5000 blood test app.timeout_two --engine native",
+        rerun: "BLOOD_TEST_TIMEOUT_MS=5000 luceX test app.timeout_two --engine native",
     })
     let f3 = trl_choice("app.crash_three", "1:12", move blood.runner.TestObservation {
         engine: blood.runner.TestEngine.Native,
@@ -253,7 +253,7 @@ test "test_run_log: --last rendering, empty/corrupt/unwritable, and honesty rule
     assert rendered.text.contains("last test run #3 (2026-12-17T01:02:03Z)")
     assert rendered.text.contains("FAIL app.fail_one (fail, vm, seed=42): assertion failed: left != right")
     assert rendered.text.contains("replay: bt1_shrunk_token")
-    assert rendered.text.contains("rerun: blood test --replay bt1_orig_token --engine vm")
+    assert rendered.text.contains("rerun: luceX test --replay bt1_orig_token --engine vm")
     assert rendered.text.contains("hello stdout") && rendered.text.contains("boom stderr")
     assert rendered.text.contains("picked=5 executed=5 passed=1 failed=3 skipped=0 refused=1")
 

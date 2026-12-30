@@ -251,8 +251,8 @@ test "locked_cache workspace edge hints follow the typed receipt lookup" {
         blood.drive.pkg_ws_absent_receipt_write("$root/cache", dep.url, dep.commit)?
         let absent_err = ws_test_check_err(mut d, app_dir, ws_test_app(dep), ws_test_lock(dep))
         assert absent_err.starts_with("workspace dependency sub is not a sibling inside a fetched monorepo for dep")
-        assert !absent_err.contains("run blood pkg fetch")
-        assert !absent_err.contains("run blood pkg lock")
+        assert !absent_err.contains("run luceX pkg fetch")
+        assert !absent_err.contains("run luceX pkg lock")
 
         // Missing receipt with a recorded commit: tell the user to fetch again.
         for item in std.sys.Fs.list("$root/cache")? {
@@ -262,22 +262,22 @@ test "locked_cache workspace edge hints follow the typed receipt lookup" {
         }
         let missing_receipt_err = ws_test_check_err(mut d, app_dir, ws_test_app(dep), ws_test_lock(dep))
         assert missing_receipt_err.starts_with("workspace dependency sub is not a sibling inside a fetched monorepo for dep")
-        assert missing_receipt_err.ends_with("; run blood pkg fetch")
-        assert !missing_receipt_err.contains("run blood pkg lock")
+        assert missing_receipt_err.ends_with("; run luceX pkg fetch")
+        assert !missing_receipt_err.contains("run luceX pkg lock")
 
         // Empty commit on a symbolic rev (`.MissingCommit`): tell the user to record the lock.
         let dep_no_commit = LockedDep { commit: "", ..dep.clone() }
         let missing_commit_err = ws_test_check_err(mut d, app_dir, ws_test_app(dep_no_commit), ws_test_lock(dep_no_commit))
         assert missing_commit_err.starts_with("workspace dependency sub is not a sibling inside a fetched monorepo for dep")
-        assert missing_commit_err.ends_with("; run blood pkg lock")
-        assert !missing_commit_err.contains("run blood pkg fetch")
+        assert missing_commit_err.ends_with("; run luceX pkg lock")
+        assert !missing_commit_err.contains("run luceX pkg fetch")
 
         // Non-monorepo parent without a fetched path (`.InvalidEdge`): no hint.
         let open_dep = ws_test_parent_dep(mut d, root, manifest, "namespace dep; fn v() -> u64 { 2 }", "", commit)?
         let invalid_edge_err = ws_test_check_err(mut d, app_dir, ws_test_app(open_dep), ws_test_lock(open_dep))
         assert invalid_edge_err.starts_with("workspace dependency sub is not a sibling inside a fetched monorepo for dep")
-        assert !invalid_edge_err.contains("run blood pkg fetch")
-        assert !invalid_edge_err.contains("run blood pkg lock")
+        assert !invalid_edge_err.contains("run luceX pkg fetch")
+        assert !invalid_edge_err.contains("run luceX pkg lock")
     }
 }
 
@@ -316,7 +316,7 @@ test "locked_cache official dep reports not cached when workspace receipt is mis
             deps: [DepSpec { name: "regex", source: .Blood }],
         }
         let lock = PackageLock { deps: [dep.clone()] }
-        let want_missing = "official dependency regex is not cached (missing or invalid workspace receipt); run blood pkg fetch"
+        let want_missing = "official dependency regex is not cached (missing or invalid workspace receipt); run luceX pkg fetch"
 
         // Empty cache (both read-write and read-only / --frozen paths): report missing cache, not
         // an unverified path, and leave the cache directory untouched.

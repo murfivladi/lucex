@@ -48,7 +48,7 @@ test "lint_k2_target_paths rejects unmatched .blood names early when decls are l
     assert lint_k2_target_paths(["missing.blood"], ".", obs, [], prog, .Compact) is .Full
 }
 
-test "targeted blood lint bakes consts in scope and skips unrelated failing consts" {
+test "targeted luceX lint bakes consts in scope and skips unrelated failing consts" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let quiet = lc_quiet()
         defer { lc_restore(quiet) }
@@ -79,7 +79,7 @@ test "targeted blood lint bakes consts in scope and skips unrelated failing cons
     }
 }
 
-test "blood lint classifies package.blood unloaded fixtures from discovery snapshot" {
+test "luceX lint classifies package.blood unloaded fixtures from discovery snapshot" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let quiet = lc_quiet()
         defer { lc_restore(quiet) }

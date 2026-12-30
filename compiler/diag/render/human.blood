@@ -1987,7 +1987,7 @@ priv fn build_fault_frame_cached(
     if f.why is blood.drive.Why.Rejected { diags } && diags.len() > 0u64 {
         wire = build_service_wire(diags[0], f.item, names)
         let topic = guide_topic_for_code(diags[0].code)
-        if topic.len() > 0u64 { end = "blood guide $topic" }
+        if topic.len() > 0u64 { end = "luceX guide $topic" }
     }
 
     let extra_hint = ctx_extra_hint(ctx)
@@ -2125,9 +2125,9 @@ pub fn build_lint_doc(report: blood.lint.LintReport, contexts: Map<str, DiagSpan
         }
         let fix: Option<FixBlock> = match f.suggestion {
             Option.Some(s) if s.len() > 0u64 && s != f.message => Option.Some(FixBlock { say: s.clone(), auto: is_fixable })
-            _ => if is_fixable { Option.Some(FixBlock { say: "run `blood lint --fix`", auto: true }) } else { Option.None }
+            _ => if is_fixable { Option.Some(FixBlock { say: "run `luceX lint --fix`", auto: true }) } else { Option.None }
         }
-        let end = if is_fixable { "" } else { "blood guide style" }
+        let end = if is_fixable { "" } else { "luceX guide style" }
         let head = f.message.clone()
         let lbl = f.label()
         let titled = if loc.len() == 0u64 && lbl.len() > 0u64 { "$head ($lbl)" } else { move head }
@@ -2231,16 +2231,16 @@ priv fn render_help_doc(version: str, w: u64) -> Vec<StyledLine> {
     let begin = StyledLine.empty()
     begin.push_plain("  ")
     begin.push(right_pad("begin", 10u64), Style.of(Role.Fnt))
-    begin.push_line(cmd_seg("blood new demo"))
+    begin.push_line(cmd_seg("luceX new demo"))
     begin.push("  ·  ", Style.of(Role.Fnt))
     begin.push("cd demo", Style.bold_of(Role.Txt))
     begin.push("  ·  ", Style.of(Role.Fnt))
-    begin.push_line(cmd_seg("blood run"))
+    begin.push_line(cmd_seg("luceX run"))
     out.push(crop_line(begin, w))
     out.push(StyledLine.empty())
 
     out.push(thin_rule(w))
-    out.push(render_help_footer(HelpFooterSpec { left_cmd: "blood <verb> -h", left_note: "its flags", right_cmd: "blood --help-all", right_note: "the rest" }, w))
+    out.push(render_help_footer(HelpFooterSpec { left_cmd: "luceX <verb> -h", left_note: "its flags", right_cmd: "luceX --help-all", right_note: "the rest" }, w))
     out
 }
 
@@ -2900,7 +2900,7 @@ pub fn render_human_doc(doc: HumanDoc, width: u64, depth: std.sys.ColorDepth) ->
             let right = StyledLine.empty()
             if fixable > 0u64 {
                 right.push("$fixable fixable  ", Style.of(Role.Mut))
-                right.push_line(cmd_seg("blood lint --fix"))
+                right.push_line(cmd_seg("luceX lint --fix"))
             }
             out.push(align_right_fit(move left, w, move right))
             out

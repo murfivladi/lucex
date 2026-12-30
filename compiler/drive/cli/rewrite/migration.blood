@@ -1326,11 +1326,11 @@ priv fn take_planned_file(mut plan: Option<RewritePlan>, rel: str, text: str) ->
     let .Some(p) = std.mem.replace(mut plan, .None) else { return .Ok(.None) }
     let .Some(expected) = p.digests.get_cloned(rel) else {
         plan = .Some(move p)
-        return .Err("`$rel` appeared after workspace staging; re-run `blood rewrite`")
+        return .Err("`$rel` appeared after workspace staging; re-run `luceX rewrite`")
     }
     if blood.query.as_digest(blood.ingest.source_digest(text)) != expected {
         plan = .Some(move p)
-        return .Err("`$rel` changed after workspace staging; re-run `blood rewrite`")
+        return .Err("`$rel` changed after workspace staging; re-run `luceX rewrite`")
     }
     let found = p.files.remove(rel)
     plan = .Some(move p)

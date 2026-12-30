@@ -207,7 +207,7 @@ priv fn format_migration_hint(
     match found.to {
         .Some((to, ver)) => {
             let to_spell = blood.print.escape_path(to)
-            let cmd = if can_suggest_rewrite_to(ver, cur_sv, io_mode, hint_cmd) { " (run `blood rewrite --to $ver`)" } else { "" }
+            let cmd = if can_suggest_rewrite_to(ver, cur_sv, io_mode, hint_cmd) { " (run `luceX rewrite --to $ver`)" } else { "" }
             let verb = match matched.prefix {
                 .Some(p) => "$p was renamed to"
                 .None => "renamed to"

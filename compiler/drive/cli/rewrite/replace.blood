@@ -41,7 +41,7 @@ priv fn read_replace_text(
         .Unreadable => return .Err(rewrite_error("read_failed", "cannot read `$rel` as a regular UTF-8 file", fmt, 1))
     }
     if expected is .Some(want) && blood.query.as_digest(blood.ingest.source_digest(snap.text)) != want {
-        return .Err(rewrite_error("stale_file", "`$rel` changed during rewrite; re-run `blood rewrite`", fmt, 1))
+        return .Err(rewrite_error("stale_file", "`$rel` changed during rewrite; re-run `luceX rewrite`", fmt, 1))
     }
     .Ok(snap.text)
 }
@@ -391,9 +391,9 @@ priv fn record_replace_summary(migration_path: str, move summary: ReplaceSummary
     }
     if deferred > 0 {
         let tail = if stage_rejected {
-            "follow-up pass could not resolve rewritten code; resolve missing definitions, then re-run `blood rewrite`"
+            "follow-up pass could not resolve rewritten code; resolve missing definitions, then re-run `luceX rewrite`"
         } else {
-            "resolve any remaining errors or skipped inner matches, then re-run `blood rewrite`"
+            "resolve any remaining errors or skipped inner matches, then re-run `luceX rewrite`"
         }
         rp.notes.push(RewriteNoteJson {
             path: migration_path.clone(), line: 1, col: 1, symbol: "",
@@ -1064,11 +1064,11 @@ priv fn reconcile_rewrite_digests(
     match mode {
         .Verify => {
             if local_observed.len() != rp.digests.len() {
-                return .Err(rewrite_error("stale_file", "workspace files changed during rewrite; re-run `blood rewrite`", fmt, 1))
+                return .Err(rewrite_error("stale_file", "workspace files changed during rewrite; re-run `luceX rewrite`", fmt, 1))
             }
             for (rel, dig) in local_observed.entries_cloned() {
                 if rp.digests.get_cloned(rel) != .Some(dig) {
-                    return .Err(rewrite_error("stale_file", "`$rel` changed during rewrite; re-run `blood rewrite`", fmt, 1))
+                    return .Err(rewrite_error("stale_file", "`$rel` changed during rewrite; re-run `luceX rewrite`", fmt, 1))
                 }
             }
         }

@@ -2142,12 +2142,12 @@ test "kp_split_shell_words_in round-trips POSIX and PowerShell single-quote esca
         ("-a:", "-a:", "'-a:'"),
     ]
     for (name, p_arg, w_arg) in cases {
-        let p_words = kp_split_shell_words_in(.Posix, "blood test $p_arg")
+        let p_words = kp_split_shell_words_in(.Posix, "luceX test $p_arg")
         assert p_words == ["blood", "test", name.clone()]
-        let w_words = kp_split_shell_words_in(.Windows, "blood test $w_arg")
+        let w_words = kp_split_shell_words_in(.Windows, "luceX test $w_arg")
         assert w_words == ["blood", "test", name.clone()]
         let h_arg = blood.runner.sim_shell_arg(name)
-        let h_words = kp_split_shell_words("blood test $h_arg")
+        let h_words = kp_split_shell_words("luceX test $h_arg")
         assert h_words == ["blood", "test", name.clone()]
     }
     assert kp_split_shell_words_in(.Windows, "a\\b") == ["a\\b"]
@@ -2299,65 +2299,65 @@ test "K2 rerun commands round-trip through parse_args across engine, guard, and 
     let policy_uf_asan = blood.runner.TestPolicy { guard: .Underflow, sanitizer: compiler.Sanitizer.Address }
     // parse_args refuses guard plus sanitizer combinations, so assert the emitted rerun flags directly.
     let diverging_fail = k2_observe_batch_row(native_off, std.sys.BytesOutput { status: .Code { code: 1u8 }, stdout: [], stderr: [], timed_out: false, elapsed_ms: 4u64 }, policy_uf_asan)
-    assert diverging_fail.rerun == "blood test app.case --engine native --guard=underflow --asan"
+    assert diverging_fail.rerun == "luceX test app.case --engine native --guard=underflow --asan"
     let diverging_to = k2_observe_batch_row(native_off, std.sys.BytesOutput { status: .Code { code: 0u8 }, stdout: [], stderr: [], timed_out: true, elapsed_ms: 5000u64 }, policy_uf_asan)
-    assert diverging_to.rerun == "blood test app.case --engine native --guard=underflow --asan --timeout='app.case=10'"
+    assert diverging_to.rerun == "luceX test app.case --engine native --guard=underflow --asan --timeout='app.case=10'"
     let flaky_diverging = k2_seed_ring_reconcile_rerun(native_off, .Some("signal 11"), clean_rerun, policy_uf_asan)
-    assert flaky_diverging.rerun == "blood test app.case --seeds 0:1 --engine native --guard=underflow --asan"
+    assert flaky_diverging.rerun == "luceX test app.case --seeds 0:1 --engine native --guard=underflow --asan"
 
     assert blood.runner.GuardMode.merge(.On, .Underflow) == .Underflow
     assert blood.runner.GuardMode.merge(.Underflow, .On) == .Underflow
     let rel_on_tsan = blood.runner.SelectedTest { engine: .Release, guard: .On, sanitizer: compiler.Sanitizer.Thread, ..base.clone() }
     let rel_diverging_fail = k2_observe_batch_row(rel_on_tsan, std.sys.BytesOutput { status: .Code { code: 1u8 }, stdout: [], stderr: [], timed_out: false, elapsed_ms: 4u64 }, policy_uf_asan)
-    assert rel_diverging_fail.rerun == "blood test app.case --engine native --release --guard=underflow --tsan"
+    assert rel_diverging_fail.rerun == "luceX test app.case --engine native --release --guard=underflow --tsan"
     let rel_diverging_to = k2_observe_batch_row(rel_on_tsan, std.sys.BytesOutput { status: .Code { code: 0u8 }, stdout: [], stderr: [], timed_out: true, elapsed_ms: 5000u64 }, policy_uf_asan)
-    assert rel_diverging_to.rerun == "blood test app.case --engine native --release --guard=underflow --tsan --timeout='app.case=10'"
+    assert rel_diverging_to.rerun == "luceX test app.case --engine native --release --guard=underflow --tsan --timeout='app.case=10'"
     let flaky_rel_diverging = k2_seed_ring_reconcile_rerun(rel_on_tsan, .Some("signal 11"), clean_rerun, policy_uf_asan)
-    assert flaky_rel_diverging.rerun == "blood test app.case --seeds 0:1 --engine native --release --guard=underflow --tsan"
+    assert flaky_rel_diverging.rerun == "luceX test app.case --seeds 0:1 --engine native --release --guard=underflow --tsan"
 
     let policy_uf = blood.runner.TestPolicy { guard: .Underflow }
     let uf_fail = k2_observe_batch_row(native_off, std.sys.BytesOutput { status: .Code { code: 1u8 }, stdout: [], stderr: [], timed_out: false, elapsed_ms: 4u64 }, policy_uf)
-    assert uf_fail.rerun == "blood test app.case --engine native --guard=underflow"
+    assert uf_fail.rerun == "luceX test app.case --engine native --guard=underflow"
     kp_assert_rerun_mode(uf_fail.rerun, .Guarded, false, .Underflow, compiler.Sanitizer.None)?
     let uf_to = k2_observe_batch_row(native_off, std.sys.BytesOutput { status: .Code { code: 0u8 }, stdout: [], stderr: [], timed_out: true, elapsed_ms: 5000u64 }, policy_uf)
-    assert uf_to.rerun == "blood test app.case --engine native --guard=underflow --timeout='app.case=10'"
+    assert uf_to.rerun == "luceX test app.case --engine native --guard=underflow --timeout='app.case=10'"
     kp_assert_rerun_mode(uf_to.rerun, .Guarded, false, .Underflow, compiler.Sanitizer.None)?
     let uf_flaky = k2_seed_ring_reconcile_rerun(native_off, .Some("signal 11"), clean_rerun, policy_uf)
-    assert uf_flaky.rerun == "blood test app.case --seeds 0:1 --engine native --guard=underflow"
+    assert uf_flaky.rerun == "luceX test app.case --seeds 0:1 --engine native --guard=underflow"
     kp_assert_rerun_mode(uf_flaky.rerun, .Guarded, false, .Underflow, compiler.Sanitizer.None)?
 
     let rel_uf_on = blood.runner.SelectedTest { engine: .Release, guard: .Underflow, sanitizer: compiler.Sanitizer.None, ..base.clone() }
     let policy_on = blood.runner.TestPolicy { guard: .On }
     let rev_fail = k2_observe_batch_row(rel_uf_on, std.sys.BytesOutput { status: .Code { code: 1u8 }, stdout: [], stderr: [], timed_out: false, elapsed_ms: 4u64 }, policy_on)
-    assert rev_fail.rerun == "blood test app.case --engine native --release --guard=underflow"
+    assert rev_fail.rerun == "luceX test app.case --engine native --release --guard=underflow"
     kp_assert_rerun_mode(rev_fail.rerun, .Release, true, .Underflow, compiler.Sanitizer.None)?
     let rev_to = k2_observe_batch_row(rel_uf_on, std.sys.BytesOutput { status: .Code { code: 0u8 }, stdout: [], stderr: [], timed_out: true, elapsed_ms: 5000u64 }, policy_on)
-    assert rev_to.rerun == "blood test app.case --engine native --release --guard=underflow --timeout='app.case=10'"
+    assert rev_to.rerun == "luceX test app.case --engine native --release --guard=underflow --timeout='app.case=10'"
     kp_assert_rerun_mode(rev_to.rerun, .Release, true, .Underflow, compiler.Sanitizer.None)?
     let rev_flaky = k2_seed_ring_reconcile_rerun(rel_uf_on, .Some("signal 11"), clean_rerun, policy_on)
-    assert rev_flaky.rerun == "blood test app.case --seeds 0:1 --engine native --release --guard=underflow"
+    assert rev_flaky.rerun == "luceX test app.case --seeds 0:1 --engine native --release --guard=underflow"
     kp_assert_rerun_mode(rev_flaky.rerun, .Release, true, .Underflow, compiler.Sanitizer.None)?
 
     let policy_guarded = blood.runner.TestPolicy { engine: .Guarded, guard: .Off }
     let pg_fail = k2_observe_batch_row(native_off, std.sys.BytesOutput { status: .Code { code: 1u8 }, stdout: [], stderr: [], timed_out: false, elapsed_ms: 4u64 }, policy_guarded)
-    assert pg_fail.rerun == "blood test app.case --engine native --guard"
+    assert pg_fail.rerun == "luceX test app.case --engine native --guard"
     kp_assert_rerun_mode(pg_fail.rerun, .Guarded, false, .On, compiler.Sanitizer.None)?
     let pg_to = k2_observe_batch_row(native_off, std.sys.BytesOutput { status: .Code { code: 0u8 }, stdout: [], stderr: [], timed_out: true, elapsed_ms: 5000u64 }, policy_guarded)
-    assert pg_to.rerun == "blood test app.case --engine native --guard --timeout='app.case=10'"
+    assert pg_to.rerun == "luceX test app.case --engine native --guard --timeout='app.case=10'"
     kp_assert_rerun_mode(pg_to.rerun, .Guarded, false, .On, compiler.Sanitizer.None)?
     let pg_flaky = k2_seed_ring_reconcile_rerun(native_off, .Some("signal 11"), clean_rerun, policy_guarded)
-    assert pg_flaky.rerun == "blood test app.case --seeds 0:1 --engine native --guard"
+    assert pg_flaky.rerun == "luceX test app.case --seeds 0:1 --engine native --guard"
     kp_assert_rerun_mode(pg_flaky.rerun, .Guarded, false, .On, compiler.Sanitizer.None)?
 
     let policy_asan = blood.runner.TestPolicy { sanitizer: compiler.Sanitizer.Address }
     let pa_fail = k2_observe_batch_row(native_off, std.sys.BytesOutput { status: .Code { code: 1u8 }, stdout: [], stderr: [], timed_out: false, elapsed_ms: 4u64 }, policy_asan)
-    assert pa_fail.rerun == "blood test app.case --engine native --asan"
+    assert pa_fail.rerun == "luceX test app.case --engine native --asan"
     kp_assert_rerun_mode(pa_fail.rerun, .Native, false, .Off, compiler.Sanitizer.Address)?
     let pa_to = k2_observe_batch_row(native_off, std.sys.BytesOutput { status: .Code { code: 0u8 }, stdout: [], stderr: [], timed_out: true, elapsed_ms: 5000u64 }, policy_asan)
-    assert pa_to.rerun == "blood test app.case --engine native --asan --timeout='app.case=10'"
+    assert pa_to.rerun == "luceX test app.case --engine native --asan --timeout='app.case=10'"
     kp_assert_rerun_mode(pa_to.rerun, .Native, false, .Off, compiler.Sanitizer.Address)?
     let pa_flaky = k2_seed_ring_reconcile_rerun(native_off, .Some("signal 11"), clean_rerun, policy_asan)
-    assert pa_flaky.rerun == "blood test app.case --seeds 0:1 --engine native --asan"
+    assert pa_flaky.rerun == "luceX test app.case --seeds 0:1 --engine native --asan"
     kp_assert_rerun_mode(pa_flaky.rerun, .Native, false, .Off, compiler.Sanitizer.Address)?
 
     let policy_output = blood.runner.TestPolicy { output: true }
@@ -2422,25 +2422,25 @@ test "timeout rerun hints round-trip to double declared @timeout budgets" {
         let (name, n) = row
         let id = kp_id(n)
         let target = blood.runner.sim_shell_arg(name)
-        assert kp_timeout_limit(blood.runner.format_timeout_rerun_flag("blood test ${target} --engine vm", name, 1000u64), decl, id, name)? == 2000u64
-        assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("blood test ${target} --seeds 7:1 --engine vm", name, 1000u64), decl, id, name)? == 2000u64
-        assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("blood test ${target} --fuzz 3 --engine vm", name, 1000u64), decl, id, name)? == 2000u64
+        assert kp_timeout_limit(blood.runner.format_timeout_rerun_flag("luceX test ${target} --engine vm", name, 1000u64), decl, id, name)? == 2000u64
+        assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("luceX test ${target} --seeds 7:1 --engine vm", name, 1000u64), decl, id, name)? == 2000u64
+        assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("luceX test ${target} --fuzz 3 --engine vm", name, 1000u64), decl, id, name)? == 2000u64
         let tok = std.tape.replay_token(name, 7u64, [])
-        assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("blood test --replay ${blood.runner.sim_shell_arg(tok)} --engine vm", name, 1000u64), decl, id, name)? == 2000u64
-        assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("blood test ${target} --engine vm --trace", name, 1000u64), decl, id, name)? == 2000u64
+        assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("luceX test --replay ${blood.runner.sim_shell_arg(tok)} --engine vm", name, 1000u64), decl, id, name)? == 2000u64
+        assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("luceX test ${target} --engine vm --trace", name, 1000u64), decl, id, name)? == 2000u64
     }
     // Bare leading-`-` positional targets remain rejected as flags by `cli_parse`, while the `--timeout='-slow=2'` operand itself parses safely.
     let slow_id = kp_id(4)
-    assert kp_timeout_limit(blood.runner.format_timeout_rerun_flag("blood test --engine vm", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
-    assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("blood test --seeds 7:1 --engine vm", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
-    assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("blood test --fuzz 3 --engine vm", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
+    assert kp_timeout_limit(blood.runner.format_timeout_rerun_flag("luceX test --engine vm", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
+    assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("luceX test --seeds 7:1 --engine vm", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
+    assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("luceX test --fuzz 3 --engine vm", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
     let slow_tok = std.tape.replay_token("-slow", 7u64, [])
-    assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("blood test --replay ${blood.runner.sim_shell_arg(slow_tok)} --engine vm", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
-    assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("blood test app.case --engine vm --trace", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
-    let slow_hint = blood.runner.format_timeout_rerun_flag("blood test app.slow --engine vm", "app.slow", 1000u64)
+    assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("luceX test --replay ${blood.runner.sim_shell_arg(slow_tok)} --engine vm", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
+    assert kp_timeout_limit(blood.runner.format_timeout_rerun_scoped("luceX test app.case --engine vm --trace", "-slow", 1000u64), decl, slow_id, "-slow")? == 2000u64
+    let slow_hint = blood.runner.format_timeout_rerun_flag("luceX test app.slow --engine vm", "app.slow", 1000u64)
     assert kp_timeout_limit(slow_hint, decl, kp_id(5), "app.other")? == 1000u64
     assert kp_timeout_limit(slow_hint, decl, kp_id(6), "app.default")? == blood.runner.TimeoutPolicy.Implicit.ms()
-    assert kp_timeout_limit("blood test app.slow --timeout 2", decl, kp_id(1), "app.slow")? == 1000u64
+    assert kp_timeout_limit("luceX test app.slow --timeout 2", decl, kp_id(1), "app.slow")? == 1000u64
 }
 
 test "batch and receipt rerun commands round-trip for path-like, flag-like, and dep tests" {
@@ -2516,7 +2516,7 @@ test "batch and receipt rerun commands round-trip for path-like, flag-like, and 
         }],
     }
     let tty = k2_render(rec, .Tty).text
-    let want_note = "`blood test std/sim/fs_tests.blood --exact -k 'sim.clamp /' --seeds 0:64`"
+    let want_note = "`luceX test std/sim/fs_tests.blood --exact -k 'sim.clamp /' --seeds 0:64`"
     assert tty.contains(want_note)
 }
 
@@ -3861,7 +3861,7 @@ test "K2 receipt flags passing replay as NON-DETERMINISTIC with scope and adds s
         }]
     }
     let srf_tty = k2_render(seeded_rep_fail, .Tty).text
-    assert srf_tty.contains("  note: sweep more schedules with `blood test app.race --seeds 0:64`") && !srf_tty.contains("hint:")
+    assert srf_tty.contains("  note: sweep more schedules with `luceX test app.race --seeds 0:64`") && !srf_tty.contains("hint:")
 
     let seeded_to = K2Receipt {
         source: .Default, ok: false, exit_code: 1, picked: 1, executed: 1, failed: 1
@@ -3873,7 +3873,7 @@ test "K2 receipt flags passing replay as NON-DETERMINISTIC with scope and adds s
     }
     assert !k2_render(seeded_to.clone(), .Compact).text.contains("sweep more schedules")
     let st_tty = k2_render(seeded_to, .Tty).text
-    assert st_tty.contains("  note: sweep more schedules with `blood test app.race --seeds 0:64` or `--fuzz 64`") && !st_tty.contains("hint:")
+    assert st_tty.contains("  note: sweep more schedules with `luceX test app.race --seeds 0:64` or `--fuzz 64`") && !st_tty.contains("hint:")
 
     // 4. Refused, unprepared, listed, incomplete, or misrouted .Complete replay observations do
     // not emit NON-DETERMINISTIC or replay_passed=true.

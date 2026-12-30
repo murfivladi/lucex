@@ -45,7 +45,7 @@ test "win_reserved_device ignores case, extensions and spaces before the dot" {
     }
 }
 
-test "a manifest accepts every name blood new writes" {
+test "a manifest accepts every name luceX new writes" {
     for name in ["app", "ui.desktop", "a.b.c", "_x", "tree_sitter", "a1"] {
         assert blood.drive.new_validate_pkg_name(name)? == name
         assert pkg_name_fault(name) is .None

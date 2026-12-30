@@ -958,7 +958,7 @@ priv fn ev_diag_frame_locs(doc: Option<blood.diag.HumanDoc>) -> Vec<str> {
     out
 }
 
-test "blood check emits diagnostics in source order (3, 5, 9) across TTY, compact, --json, and --all-errors (#1083)" {
+test "luceX check emits diagnostics in source order (3, 5, 9) across TTY, compact, --json, and --all-errors (#1083)" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         blood.dev_x64.enable_test_host_override()
         let dir = std.os.temp_dir(sse_tmp(), "b2-qv2-1083-ord")?
@@ -1004,7 +1004,7 @@ test "blood check emits diagnostics in source order (3, 5, 9) across TTY, compac
     }
 }
 
-test "blood check sorts diagnostics by file path then line then column across TTY, compact, and --json (#1083)" {
+test "luceX check sorts diagnostics by file path then line then column across TTY, compact, and --json (#1083)" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         blood.dev_x64.enable_test_host_override()
         let dir = std.os.temp_dir(sse_tmp(), "b2-qv2-1083-multi")?
@@ -1365,7 +1365,7 @@ test "scoped check --json evidence-base: kind, overlay/committed edits, corrupti
     }
 }
 
-test "blood check reports multiple errors in one function and dedups shared-catch holes (#3762)" {
+test "luceX check reports multiple errors in one function and dedups shared-catch holes (#3762)" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         blood.dev_x64.enable_test_host_override()
         let dir = std.os.temp_dir(sse_tmp(), "b2-qv2-3762")?

@@ -7,18 +7,18 @@
 ///   reports `"recursive queries did not converge"`).
 namespace blood.drive;
 
-test "w2-1: blood new next steps omit blood load ." {
+test "w2-1: luceX new next steps omit luceX load ." {
     let posix = new_next_steps("hello", "hello", std.path.PathFlavor.Posix, "")
-    assert !posix.contains("blood load .")
-    assert posix.contains("blood check") && posix.contains("blood test") && posix.contains("blood run")
+    assert !posix.contains("luceX load .")
+    assert posix.contains("luceX check") && posix.contains("luceX test") && posix.contains("luceX run")
 
     let here = new_next_steps(".", "hello", std.path.PathFlavor.Posix, "")
-    assert !here.contains("blood load .") && !here.contains("  cd ")
-    assert here.contains("  blood check\n  blood test\n")
+    assert !here.contains("luceX load .") && !here.contains("  cd ")
+    assert here.contains("  luceX check\n  luceX test\n")
 
     let win = new_next_steps("hello", "hello", std.path.PathFlavor.Windows, ".exe")
-    assert !win.contains("blood load .")
-    assert win.contains("blood check") && win.contains("blood test") && win.contains("blood run")
+    assert !win.contains("luceX load .")
+    assert win.contains("luceX check") && win.contains("luceX test") && win.contains("luceX run")
 }
 
 test "w2-1: load parses --stage-only and plain modes and rejects --check" {

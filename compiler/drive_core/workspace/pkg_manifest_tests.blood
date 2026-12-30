@@ -2026,7 +2026,7 @@ test "a workspace with no root package still gates its lock" {
         let lock = "Lock { deps: [LockedDep { name: \"http\", url: \"https://example.test/http\", rev: \"v1\", hash: \"blake3:7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069\" }] }\n"
         pkg_test_put(mut d, "repo/package.lock", lock)?
         let missing = try { let _ = pkg_discover(mut d, "repo")?.files; false } catch {
-            WorkspaceFault.Malformed { at, .. } => at.contains("blood pkg fetch")
+            WorkspaceFault.Malformed { at, .. } => at.contains("luceX pkg fetch")
             _ => ?
         }
         assert missing
@@ -3496,7 +3496,7 @@ test "pkg_check_cached lock errors include dependency name and hash" {
 
         let bad_hash = LockedDep { name: "badpkg", url: "https://example.test/bad.git", rev: "v1.0.0", hash: "bad" }
         let bad_hash_err = pkg_test_check_err(mut d, app_dir, pkg_test_dep_app(bad_hash), PackageLock { deps: [bad_hash.clone()] })
-        assert bad_hash_err.contains("invalid package hash") && bad_hash_err.contains("badpkg (bad)") && bad_hash_err.contains("run blood pkg fetch")
+        assert bad_hash_err.contains("invalid package hash") && bad_hash_err.contains("badpkg (bad)") && bad_hash_err.contains("run luceX pkg fetch")
 
         let empty_hash = LockedDep { name: "emptyhash", url: "https://example.test/empty.git", rev: "v1.0.0", hash: "" }
         let empty_hash_err = pkg_test_check_err(mut d, app_dir, pkg_test_dep_app(empty_hash), PackageLock { deps: [empty_hash.clone()] })
@@ -3526,7 +3526,7 @@ test "pkg_check_cached lock errors include dependency name and hash" {
         let ws_dep = pkg_test_cached_dep(mut d, root, "Package { name: \"dep\", src: \"src\", deps: [Dep { name: \"sub\" }] }", "lib.blood", "namespace dep; fn v() -> u64 { 6 }")?
         let sub_stub = LockedDep { name: "sub", ..ws_dep.clone() }
         let ws_err = pkg_test_check_err(mut d, app_dir, pkg_test_dep_app(ws_dep), PackageLock { deps: [ws_dep.clone(), sub_stub] })
-        assert ws_err.starts_with("workspace dependency sub is not a sibling inside a fetched monorepo") && ws_err.contains("dep") && ws_err.contains(ws_dep.hash) && !ws_err.contains("run blood pkg")
+        assert ws_err.starts_with("workspace dependency sub is not a sibling inside a fetched monorepo") && ws_err.contains("dep") && ws_err.contains(ws_dep.hash) && !ws_err.contains("run luceX pkg")
 
         let missing_err = pkg_test_check_err(mut d, app_dir, pkg_test_dep_app(ws_dep), PackageLock { deps: [ws_dep.clone()] })
         assert missing_err.starts_with("missing transitive lock entry sub") && missing_err.contains("dep") && missing_err.contains(ws_dep.hash)
@@ -3537,11 +3537,11 @@ test "pkg_check_cached lock errors include dependency name and hash" {
 
         let ghost_dep = LockedDep { name: "ghost", url: "https://example.test/ghost.git", rev: "v1.0.0", hash: ffi_dep.hash.clone() }
         let receipt_err = pkg_test_check_err(mut d, app_dir, pkg_test_dep_app(ghost_dep), PackageLock { deps: [ghost_dep.clone()] })
-        assert receipt_err.contains("provenance receipt") && receipt_err.contains("ghost") && receipt_err.contains(ffi_dep.hash) && receipt_err.contains("run blood pkg fetch")
+        assert receipt_err.contains("provenance receipt") && receipt_err.contains("ghost") && receipt_err.contains(ffi_dep.hash) && receipt_err.contains("run luceX pkg fetch")
 
         pkg_test_put(mut d, "$root/cache/${ffi_dep.hash[7..ffi_dep.hash.len]}/src/lib.blood", "namespace dep; fn v() -> u64 { 99 }")?
         let cache_err = pkg_test_check_err(mut d, app_dir, pkg_test_dep_app(ffi_dep), PackageLock { deps: [ffi_dep.clone()] })
-        assert cache_err.contains("package hash mismatch") && cache_err.contains("dep") && cache_err.contains(ffi_dep.hash) && cache_err.contains("run blood pkg fetch")
+        assert cache_err.contains("package hash mismatch") && cache_err.contains("dep") && cache_err.contains(ffi_dep.hash) && cache_err.contains("run luceX pkg fetch")
     }
 }
 

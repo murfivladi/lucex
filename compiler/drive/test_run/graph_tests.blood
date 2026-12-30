@@ -1,7 +1,7 @@
 /// Tests for test-root discovery and classification in `graph.blood`.
 namespace blood.drive
 
-test "bare blood test runs user tests under std/ directories and skips pkg std" {
+test "bare luceX test runs user tests under std/ directories and skips pkg std" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = std.os.temp_dir(sse_tmp(), "blood-test-std-pkg")?
         defer { std.os.remove_all(dir) ?? () }
@@ -355,7 +355,7 @@ test "FormBatch reads admitted forms without reopening objects and preserves fau
     }
 }
 
-test "bare blood test and dot skip inline tests in fetched external dependencies" {
+test "bare luceX test and dot skip inline tests in fetched external dependencies" {
     if std.os.target() is .Windows | .Wasm { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = blood.drive_core.scratch_work_dir("blood-test-ext-dep")?
@@ -615,7 +615,7 @@ fails { NotFound, std.sys.IoError, HostRefusal, blood.store_v2.DiskFault, blood.
     (move prep, move owner, move q, move lib, fb)
 }
 
-test "warm blood test defers std.catalog unpack until a full-catalog consumer runs" {
+test "warm luceX test defers std.catalog unpack until a full-catalog consumer runs" {
     if std.os.target() is .Windows | .Wasm { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let saved_env = gt_save_env()

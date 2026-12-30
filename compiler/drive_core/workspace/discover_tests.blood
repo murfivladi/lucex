@@ -198,7 +198,7 @@ test "missing package.lock names the member package and external dependency" {
         )?
         let (ws_path, ws_at) = discover_malformed_at(mut ws, "ws")?
         let want_ws = "external dependency 'regex' in package 'b' "
-        want_ws.push("(b/package.blood) needs blood pkg lock")
+        want_ws.push("(b/package.blood) needs luceX pkg lock")
         assert ws_path == "package.lock"
         assert ws_at == want_ws
 
@@ -212,7 +212,7 @@ test "missing package.lock names the member package and external dependency" {
         )?
         let (n_path, n_at) = discover_malformed_at(mut nested, "n")?
         let want_n = "external dependency 'http' in package 'renamed' "
-        want_n.push("(pkg/b/package.blood) needs blood pkg lock")
+        want_n.push("(pkg/b/package.blood) needs luceX pkg lock")
         assert n_path == "package.lock"
         assert n_at == want_n
 
@@ -231,7 +231,7 @@ test "missing package.lock names the member package and external dependency" {
         )?
         let (o_path, o_at) = discover_malformed_at(mut ord, "o")?
         let want_o = "external dependency 'pdep' in package 'b' "
-        want_o.push("(b/package.blood) needs blood pkg lock")
+        want_o.push("(b/package.blood) needs luceX pkg lock")
         assert o_path == "package.lock"
         assert o_at == want_o
 
@@ -250,7 +250,7 @@ test "missing package.lock names the member package and external dependency" {
         )?
         let (u_path, u_at) = discover_malformed_at(mut ur, "u")?
         let want_u = "external dependency 'rdep' in package 'root' "
-        want_u.push("(package.blood) needs blood pkg lock")
+        want_u.push("(package.blood) needs luceX pkg lock")
         assert u_path == "package.lock"
         assert u_at == want_u
 
@@ -269,7 +269,7 @@ test "missing package.lock names the member package and external dependency" {
         )?
         let (r_path, r_at) = discover_malformed_at(mut lr, "r")?
         let want_r = "external dependency 'rdep' in package 'root' "
-        want_r.push("(package.blood) needs blood pkg lock")
+        want_r.push("(package.blood) needs luceX pkg lock")
         assert r_path == "package.lock"
         assert r_at == want_r
 
@@ -282,7 +282,7 @@ test "missing package.lock names the member package and external dependency" {
         )?
         let (s_path, s_at) = discover_malformed_at(mut solo, "s")?
         let want_s = "external dependency 'tdep' in package 'solo' "
-        want_s.push("(package.blood) needs blood pkg lock")
+        want_s.push("(package.blood) needs luceX pkg lock")
         assert s_path == "package.lock"
         assert s_at == want_s
 
@@ -297,7 +297,7 @@ test "missing package.lock names the member package and external dependency" {
         )?
         let (m_path, m_at) = discover_malformed_at(mut mt, "m")?
         let want_m = "external dependency 'mtdep' in package 'b' "
-        want_m.push("(b/package.blood) needs blood pkg lock")
+        want_m.push("(b/package.blood) needs luceX pkg lock")
         assert m_path == "package.lock"
         assert m_at == want_m
 

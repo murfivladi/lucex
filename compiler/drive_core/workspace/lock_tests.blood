@@ -166,7 +166,7 @@ Package { name: "app", deps: [Dep { name: "http", source: .Git { url: "https://e
         let lock = "Lock { deps: [LockedDep { name: ${lock_quote("http")}, url: ${lock_quote("https://example.test/http")}, rev: ${lock_quote("v1.2.0")}, hash: ${lock_quote(LOCK_H1)}, caps: [.Net] }] }\n"
         disk_replace(mut d, "$root/package.lock", lt_bytes(lock))?
         let missing = try { let _ = pkg_discover(mut d, root.clone())?.files; false } catch {
-            WorkspaceFault.Malformed { at, .. } => at.contains("blood pkg fetch")
+            WorkspaceFault.Malformed { at, .. } => at.contains("luceX pkg fetch")
             _ => ?
         }
         assert missing
@@ -1411,7 +1411,7 @@ test "GrantSource.Blood anchor classification, stale tag hint, and control escap
     // Stale official version tag advises running `blood pkg update` instead of a .Git grant.
     let d_stale = LockedDep { ref: "refs/tags/v0.0.0-other", ..d_tls_sib }
     let stale_msg = lt_refusal(off_root, PackageLock { deps: [d_http, d_stale] })
-    assert stale_msg.contains("run blood pkg update")
+    assert stale_msg.contains("run luceX pkg update")
     assert !stale_msg.contains("source: .Git")
 
     // lock_grant_hint escapes ESC, C1, and BiDi controls while round-tripping through pkg_decode.

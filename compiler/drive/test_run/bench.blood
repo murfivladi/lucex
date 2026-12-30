@@ -208,7 +208,7 @@ priv fn bench_k2_admit(
     bencher_def: blood.Hash,
     mut found: BenchK2Discovered,
 ) -> Option<blood.diag.Rendered> {
-    let priv_suffix = "is private; remove `priv` so `blood bench` can invoke it"
+    let priv_suffix = "is private; remove `priv` so `luceX bench` can invoke it"
     if row.input.visibility is .Private { return bench_k2_reject(origin, "private_benchmark", priv_suffix) }
     let def = try { blood.ingest.hydrate_slot_def(row.input.form, row.input.targets)? } catch {
         blood.Unsupported { .. } => return bench_k2_reject_sig(origin, "definition uses an unsupported form", "")
@@ -291,14 +291,14 @@ priv fn bench_k2_render_excluded(move excluded: Vec<BenchK2Excluded>, runnable: 
         let loc = if e.path != "" { " (${e.path})" } else { "" }
         let (clause, reason) = if e.services.len() > 0 {
             let joined = std.text.join(e.services, ", ")
-            ("needs { $joined }", "benchmark function declares `needs { $joined }`; `blood bench` does not provide services")
+            ("needs { $joined }", "benchmark function declares `needs { $joined }`; `luceX bench` does not provide services")
         } else {
-            ("declares `needs`", "benchmark function declares `needs`; `blood bench` does not provide services")
+            ("declares `needs`", "benchmark function declares `needs`; `luceX bench` does not provide services")
         }
         msg.push("\n  ${e.name}$loc: $clause")
         items.push(BenchExcludedItemJson { name: move e.name, path: move e.path, services: move e.services, reason })
     }
-    msg.push("\nwhy: `blood bench` only runs functions matching `$BENCH_EXPECTED_SIG` with no `needs`; it does not wire or implicitly grant services.")
+    msg.push("\nwhy: `luceX bench` only runs functions matching `$BENCH_EXPECTED_SIG` with no `needs`; it does not wire or implicitly grant services.")
     msg.push("\nfix: provide a non-host layer inside the function body (for example `provide { std.sys.MemFs } { ... }`) and remove `needs`, measure host services from `main` or a `test` with `provide { ... }`, or mark a shared helper `priv`.")
     if runnable.len() > 0 {
         let rn = runnable.len()

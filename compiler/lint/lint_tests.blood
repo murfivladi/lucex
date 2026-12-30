@@ -1482,7 +1482,7 @@ test "lint UnmarkedCopy: reported non-fixable, and a declaration the config keep
     assert LintReport.count_rule(rep, RuleId.UnmarkedCopy) == 1
     assert !LintFinding.fixable(rep.findings[0]) && LintReport.count_fixable(rep) == 0
     assert LintReport.render_json_with_spans(rep, []).contains("\"fixable\":false")
-    assert !LintReport.render_human(rep).contains("with `blood lint --fix`")
+    assert !LintReport.render_human(rep).contains("with `luceX lint --fix`")
     let keep = LintConfig.empty()
     let _ = keep.affine.insert("demo.Mode")
     assert LintReport.count_rule(lint(mode, keep), RuleId.UnmarkedCopy) == 0
@@ -1612,7 +1612,7 @@ test "lint UnmarkedCopy: a declaration the project keeps unmarked on purpose is 
 /// `LintFront.def` populates `env` for `SigNode.Enum` headers too, so live `blood lint` offers
 /// `@derive(Copy)` on a payload enum wrapping a copy nominal and stays silent on one
 /// wrapping an affine struct.
-test "lint UnmarkedCopy: live blood lint reads nominal payloads of enums via LintFront.def" {
+test "lint UnmarkedCopy: live luceX lint reads nominal payloads of enums via LintFront.def" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = std.os.temp_dir("/tmp", "b2-lint-enum-copy")?
         defer { let _ = try std.os.remove_all(dir) }

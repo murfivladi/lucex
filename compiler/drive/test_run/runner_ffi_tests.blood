@@ -54,7 +54,7 @@ priv fn ffi_engine_is_native(c: K2Choice) -> bool {
     c.observation is Option.Some { value: blood.runner.TestObservation { engine: blood.runner.TestEngine.Native, .. } }
 }
 
-test "blood test compiles and links a package's ffi C, reuses its tbin, and relinks when the .c changes" {
+test "luceX test compiles and links a package's ffi C, reuses its tbin, and relinks when the .c changes" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let quiet = lc_quiet()
         let saved_oc = bp_save_env(["BLOOD_OBJ_CACHE"])
@@ -299,7 +299,7 @@ priv fn ffi_run_native_prof(
     (r, prof)
 }
 
-test "blood test cohort refuses every native member once on a failing C file and keeps sibling objects" {
+test "luceX test cohort refuses every native member once on a failing C file and keeps sibling objects" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let quiet = lc_quiet()
         let saved = bp_save_env([

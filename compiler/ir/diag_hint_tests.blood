@@ -127,7 +127,7 @@ test "a contract's call, a refused default and a view into a copy each say what 
     assert law.contains("a closure") && law.ends_with("where nothing assigns `xs`, `a` or `b`") && !law.contains("diverge")
     let counted = diag_fix(Diag { code: Code.ArgumentArityMismatch, site: Site.Whole, args: [DiagArg.Num { n: 1 }, DiagArg.Num { n: 0 }] })
     let bare = diag_fix(Diag { code: Code.ArgumentArityMismatch, site: Site.Whole, args: [] })
-    let rule = "match the signature — a parameter's default (`= value`) counts only if `blood check` accepts it"
+    let rule = "match the signature — a parameter's default (`= value`) counts only if `luceX check` accepts it"
     assert counted.starts_with("expected 1 argument, got 0") && counted.ends_with(rule) && bare.ends_with(rule)
     let copy = partial_gap_text(PartialGap.CopyOutlived, "xs")
     assert copy.contains("take the view inside each one") && copy.contains("one layer at a time")

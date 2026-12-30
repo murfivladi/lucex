@@ -513,7 +513,7 @@ pub fn LintReport.render_human_with_spans(r: LintReport, spans: Vec<Option<ws.Fi
         if f.suggestion is Option.Some(hint) { out.push("  help: $hint\n") }
     }
     out.push("summary: ${items.len()} finding(s) ($warnings warning, $advices advice)\n")
-    if fixable > 0 { out.push("fix: $fixable with `blood lint --fix`\n") }
+    if fixable > 0 { out.push("fix: $fixable with `luceX lint --fix`\n") }
     out
 }
 

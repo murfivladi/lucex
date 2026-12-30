@@ -112,7 +112,7 @@ test "keeps all six expression rewrites non-fixable in reports while preserving 
         assert !json.text.contains("\"fixable\":false")
         assert (try std.json.decode<std.json.Value>(json.text.trim())).ok() is .Some
         let tty = blood.diag.render_lint_with_contexts(rep, empty_ctx, .Tty)
-        assert tty.text.contains("fix: 1 with `blood lint --fix`")
+        assert tty.text.contains("fix: 1 with `luceX lint --fix`")
     }
     let decl = finding_for_fix_check(RuleId.UnmarkedCopy, Severity.Advice, blood.Site.Whole)
     let decl_rep = LintReport { findings: [decl] }
@@ -121,7 +121,7 @@ test "keeps all six expression rewrites non-fixable in reports while preserving 
     assert decl_json.text.contains("\"rule\":\"unmarked_copy\"")
     assert decl_json.text.contains("\"fixable\":false")
     let decl_tty = blood.diag.render_lint_with_contexts(decl_rep, empty_ctx, .Tty)
-    assert !decl_tty.text.contains("with `blood lint --fix`")
+    assert !decl_tty.text.contains("with `luceX lint --fix`")
 }
 
 test "reports expression rules as unported and non-fixable under lint fix dry run" {
@@ -146,7 +146,7 @@ test "reports expression rules as unported and non-fixable under lint fix dry ru
         assert (try std.json.decode<std.json.Value>(rsc_json.text.trim())).ok() is .Some
 
         let (rsc_tty, _) = run_dry_lint_case(dir, "rsc-tty", rsc_src, .Some(.DryRun), .Tty, id)
-        assert rsc_tty.text.contains("fix: 1 with `blood lint --fix`")
+        assert rsc_tty.text.contains("fix: 1 with `luceX lint --fix`")
         assert !rsc_tty.text.contains("not applied yet")
         assert rsc_tty.text.contains("dry run: nothing written")
 
@@ -194,7 +194,7 @@ test "reports expression rules as unported and non-fixable under lint fix dry ru
         assert !dpa_json.text.contains("\"fixable\":false")
 
         let (dpa_tty, _) = run_dry_lint_case(dir, "dpa-tty", dpa_src, .Some(.DryRun), .Tty, id)
-        assert dpa_tty.text.contains("fix: 1 with `blood lint --fix`")
+        assert dpa_tty.text.contains("fix: 1 with `luceX lint --fix`")
         assert !dpa_tty.text.contains("not applied yet")
 
         // `.copy()` is retired at check time before the lint pass runs (and the CopyOfView and
@@ -251,7 +251,7 @@ test "keeps unmarked copy non-fixable under lint fix dry run" {
         assert (try std.json.decode<std.json.Value>(decl_json.text.trim())).ok() is .Some
 
         let (decl_tty, _) = run_dry_lint_case(dir, "decl-tty", decl_src, .Some(.DryRun), .Tty, id)
-        assert !decl_tty.text.contains("with `blood lint --fix`")
+        assert !decl_tty.text.contains("with `luceX lint --fix`")
         assert !decl_tty.text.contains("dry run: nothing written")
 
         // Mixed `unmarked_copy` and expression rewrite: only the expression rewrite is planned and fixable.
@@ -291,7 +291,7 @@ test "keeps unmarked copy non-fixable under lint fix dry run" {
         assert unexpected == 0
 
         let (mix_tty, _) = run_dry_lint_case(dir, "mix-tty", mixed_src, .Some(.DryRun), .Tty, id)
-        assert mix_tty.text.contains("fix: 1 with `blood lint --fix`")
+        assert mix_tty.text.contains("fix: 1 with `luceX lint --fix`")
         assert mix_tty.text.contains("dry run: nothing written")
         assert !mix_tty.text.contains("not applied yet")
     }

@@ -51,9 +51,9 @@ priv fn toolchain_assert_missing_hint(message: str, ver: str) {
     if std.os.target() is .Windows {
         assert message.contains("tools/install/install.ps1 -InstallRoot")
         assert message.contains(ver)
-        assert !message.contains("blood toolchain install")
+        assert !message.contains("luceX toolchain install")
     } else {
-        assert message.contains("blood toolchain install $ver")
+        assert message.contains("luceX toolchain install $ver")
     }
 }
 
@@ -522,11 +522,11 @@ test "toolchain_plan_dispatch rejects manifest pins older than OLDEST_CHECKOUT_P
         assert too_old_msg.contains("BLOOD_TOOLCHAIN=0.0.9")
         assert too_old_msg.contains("BLOOD_TOOLCHAIN=local")
         if std.os.target() is .Windows {
-            assert !too_old_msg.contains("blood rewrite")
+            assert !too_old_msg.contains("luceX rewrite")
             assert too_old_msg.contains(toolchain_guide_cmd_for(.Windows, true))
         } else {
-            assert too_old_msg.contains("BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.19 --from 0.0.9")
-            assert too_old_msg.contains("BLOOD_TOOLCHAIN=local blood guide upgrading")
+            assert too_old_msg.contains("BLOOD_TOOLCHAIN=local luceX rewrite --to 0.0.19 --from 0.0.9")
+            assert too_old_msg.contains("BLOOD_TOOLCHAIN=local luceX guide upgrading")
         }
 
         // An installed older pin still fails instead of planning Exec.
@@ -986,34 +986,34 @@ test "toolchain missing hints name install.ps1 on Windows and toolchain install 
         assert win_msg.contains("tools/install/install.ps1 -InstallRoot")
         assert win_msg.contains("v9.9.9")
         assert win_msg.contains("BLOOD_TOOLCHAIN=local")
-        assert !win_msg.contains("blood toolchain install")
+        assert !win_msg.contains("luceX toolchain install")
         assert !win_msg.contains("BLOOD_TOOLCHAIN_AUTO=1")
     }
     let manifest_src = ToolchainPinSource.Manifest { path: "package.blood" }
     let posix_prompt = toolchain_missing_message_for(.Linux, "9.9.9", .Prompt, manifest_src, "0.0.26")
-    assert posix_prompt.contains("blood toolchain install 9.9.9")
+    assert posix_prompt.contains("luceX toolchain install 9.9.9")
     assert posix_prompt.contains("BLOOD_TOOLCHAIN_AUTO=1")
-    assert posix_prompt.contains("BLOOD_TOOLCHAIN=local blood guide upgrading")
-    assert !posix_prompt.contains("blood rewrite --to")
+    assert posix_prompt.contains("BLOOD_TOOLCHAIN=local luceX guide upgrading")
+    assert !posix_prompt.contains("luceX rewrite --to")
     let posix_older = toolchain_missing_message_for(.Linux, "0.0.25", .Deny, manifest_src, "0.0.26")
-    assert posix_older.contains("BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.26 --from 0.0.25")
-    assert posix_older.contains("BLOOD_TOOLCHAIN=local blood guide upgrading")
+    assert posix_older.contains("BLOOD_TOOLCHAIN=local luceX rewrite --to 0.0.26 --from 0.0.25")
+    assert posix_older.contains("BLOOD_TOOLCHAIN=local luceX guide upgrading")
     // Dev-channel prerelease running versions and BLOOD_TOOLCHAIN env overrides omit `--to`/`--from`.
     let posix_dev = toolchain_missing_message_for(.Linux, "0.0.26", .Deny, manifest_src, "0.0.27-dev.20261227.1")
-    assert !posix_dev.contains("blood rewrite --to")
-    assert posix_dev.contains("BLOOD_TOOLCHAIN=local blood guide upgrading")
+    assert !posix_dev.contains("luceX rewrite --to")
+    assert posix_dev.contains("BLOOD_TOOLCHAIN=local luceX guide upgrading")
     let posix_env = toolchain_missing_message_for(.Linux, "0.0.25", .Deny, .Env, "0.0.26")
-    assert !posix_env.contains("blood rewrite --to") && !posix_env.contains("--from 0.0.25")
-    assert posix_env.contains("BLOOD_TOOLCHAIN=local blood guide upgrading")
-    let win_guide = "& { $$prev = $$env:BLOOD_TOOLCHAIN; try { $$env:BLOOD_TOOLCHAIN = 'local'; blood guide upgrading } finally { if ($$null -eq $$prev) { Remove-Item Env:BLOOD_TOOLCHAIN -ErrorAction SilentlyContinue } else { $$env:BLOOD_TOOLCHAIN = $$prev } } }"
+    assert !posix_env.contains("luceX rewrite --to") && !posix_env.contains("--from 0.0.25")
+    assert posix_env.contains("BLOOD_TOOLCHAIN=local luceX guide upgrading")
+    let win_guide = "& { $$prev = $$env:BLOOD_TOOLCHAIN; try { $$env:BLOOD_TOOLCHAIN = 'local'; luceX guide upgrading } finally { if ($$null -eq $$prev) { Remove-Item Env:BLOOD_TOOLCHAIN -ErrorAction SilentlyContinue } else { $$env:BLOOD_TOOLCHAIN = $$prev } } }"
     let win_older = toolchain_missing_message_for(.Windows, "0.0.25", .Deny, manifest_src, "0.0.26")
-    assert win_older.contains(win_guide) && win_older.contains("to upgrade this checkout") && !win_older.contains("blood rewrite")
+    assert win_older.contains(win_guide) && win_older.contains("to upgrade this checkout") && !win_older.contains("luceX rewrite")
     let win_newer = toolchain_missing_message_for(.Windows, "9.9.9", .Deny, manifest_src, "0.0.26")
     assert win_newer.contains(win_guide) && !win_newer.contains("to upgrade this checkout")
     let win_lsp = toolchain_lsp_missing_notice_for(.Windows, "9.9.9", "0.0.22")
     assert win_lsp.contains("tools/install/install.ps1 -InstallRoot")
     assert win_lsp.contains("0.0.22")
-    assert !win_lsp.contains("blood toolchain install")
+    assert !win_lsp.contains("luceX toolchain install")
     let posix_lsp = toolchain_lsp_missing_notice_for(.Linux, "9.9.9", "0.0.22")
-    assert posix_lsp.contains("blood toolchain install 9.9.9")
+    assert posix_lsp.contains("luceX toolchain install 9.9.9")
 }

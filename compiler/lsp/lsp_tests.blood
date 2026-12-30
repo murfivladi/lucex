@@ -1941,7 +1941,7 @@ test "server_apply skips active_uris sweep when a versioned diagnostic entry is 
 
 test "lsp server: ShowMessage encodes, truncates UTF-8, deduplicates, and gates on phase" {
     let s = Server.new("0.0.26")
-    let escaped = "blood lsp: bad \"quote\" \\ path\nline2"
+    let escaped = "luceX lsp: bad \"quote\" \\ path\nline2"
 
     // Suppressed before initialize without latching into last_shown_error.
     assert server_apply(mut s, .ShowMessage { kind: .Error, message: escaped.clone() }).is_empty()
@@ -1988,7 +1988,7 @@ test "lsp server: ShowMessage encodes, truncates UTF-8, deduplicates, and gates 
         let got = std.json.decode<ShowMessageParams>(env.params)?
         assert got.kind == code
     }
-    let second = server_apply(mut s, .ShowMessage { kind: .Error, message: "blood lsp: other" })
+    let second = server_apply(mut s, .ShowMessage { kind: .Error, message: "luceX lsp: other" })
     assert second.len() == 1
     assert s.published_uris.contains(uri)
 
@@ -2002,7 +2002,7 @@ test "lsp server: ShowMessage encodes, truncates UTF-8, deduplicates, and gates 
         active_uris: .Some(Set.new<str>()),
     })
     assert stale.is_empty()
-    let other = "blood lsp: other"
+    let other = "luceX lsp: other"
     let dup_after_stale = server_apply(mut s, .ShowMessage { kind: .Error, message: other.clone() })
     assert dup_after_stale.is_empty()
     let _ = server_apply(mut s, .Diagnostics {

@@ -36,7 +36,7 @@ priv fn b1733_check(cond: bool, msg: str) fails { std.sys.IoError } {
     }
 }
 
-test "blood new: CLI parse, NoStore policy, help/guide wiring, and no-project bypass" {
+test "luceX new: CLI parse, NoStore policy, help/guide wiring, and no-project bypass" {
     provide { std.os.Libc } {
         assert verb_spec("new") is Option.Some { value: VerbSpec { kind: CommandVerb.New, store_policy: StorePolicy.NoStore, identity: false, .. } }
         assert verb_store_policy("new") is StorePolicy.NoStore
@@ -101,15 +101,15 @@ test "blood new: CLI parse, NoStore policy, help/guide wiring, and no-project by
         assert (try parse_args(["new", "--workspace=1"], DRIVE_DEFAULT_DB, blood.diag.RenderFormat.Tty)) is Result.Err
         assert cli_usage().contains("new")
         let help_all = cli_help_all()
-        assert help_all.contains("blood new             [PATH] [--name PKG] [--lib | --workspace]")
+        assert help_all.contains("luceX new             [PATH] [--name PKG] [--lib | --workspace]")
         let vh = verb_help("new")
         assert vh.contains("[PATH] [--name PKG] [--lib | --workspace]") && vh.contains("--name=") && vh.contains("--lib") && vh.contains("--workspace")
         let g = guide_text()
-        assert g.len() <= GUIDE_BYTE_CAP && g.contains("blood new") && g.contains("new")
+        assert g.len() <= GUIDE_BYTE_CAP && g.contains("luceX new") && g.contains("new")
     }
 }
 
-test "blood new: clean scaffold in TempDir writes UTF-8 LF files, valid manifest, and passes JSON mode" {
+test "luceX new: clean scaffold in TempDir writes UTF-8 LF files, valid manifest, and passes JSON mode" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-clean")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -120,9 +120,9 @@ test "blood new: clean scaffold in TempDir writes UTF-8 LF files, valid manifest
 
         let out = new_cli_run(["new", proj.clone()], db.clone())
         assert out.code == 0u8
-        assert out.text.contains("created Blood package 'hello'")
-        assert !out.text.contains("blood load .") && out.text.contains("blood check") && out.text.contains("blood test")
-        assert out.text.contains("  blood run\n")
+        assert out.text.contains("created luceX package 'hello'")
+        assert !out.text.contains("luceX load .") && out.text.contains("luceX check") && out.text.contains("luceX test")
+        assert out.text.contains("  luceX run\n")
         assert !(std.sys.Fs.exists(db)?)
 
         let pkg_path = std.path.join_in(flavor, proj, "package.blood")
@@ -158,8 +158,8 @@ test "blood new: clean scaffold in TempDir writes UTF-8 LF files, valid manifest
         assert gi_txt == new_bin_gitignore("hello") && gi_txt.ends_with("/hello\n")
         assert ga_txt == "* text=auto eol=lf\n"
         assert agents_txt == new_agents_md() && agents_txt.lines().len() == 3u64
-        assert agents_txt.contains("blood guide") && agents_txt.contains("blood guide std")
-        assert agents_txt.contains("blood check") && agents_txt.contains("blood test")
+        assert agents_txt.contains("luceX guide") && agents_txt.contains("luceX guide std")
+        assert agents_txt.contains("luceX check") && agents_txt.contains("luceX test")
 
         // JSON mode in a second sibling directory
         let proj_json = std.path.join_in(flavor, root, "hello_json")
@@ -169,7 +169,7 @@ test "blood new: clean scaffold in TempDir writes UTF-8 LF files, valid manifest
     }
 }
 
-test "blood new: rejects Windows reserved device names, extensions, trailing dots/spaces, and invalid path chars" {
+test "luceX new: rejects Windows reserved device names, extensions, trailing dots/spaces, and invalid path chars" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-ntfs")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -233,7 +233,7 @@ test "blood new: rejects Windows reserved device names, extensions, trailing dot
     }
 }
 
-test "blood new: refuses to overwrite existing files or non-directory targets and preserves bytes" {
+test "luceX new: refuses to overwrite existing files or non-directory targets and preserves bytes" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-no-clobber")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -285,7 +285,7 @@ test "blood new: refuses to overwrite existing files or non-directory targets an
     }
 }
 
-test "blood new: hyphen-to-underscore derivation, identifier validation, Unicode & space dirs, and OS next steps" {
+test "luceX new: hyphen-to-underscore derivation, identifier validation, Unicode & space dirs, and OS next steps" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-names")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -332,9 +332,9 @@ test "blood new: hyphen-to-underscore derivation, identifier validation, Unicode
 
         // OS-aware next steps formatting for Windows and POSIX, including shell metacharacter quoting.
         let win_steps = new_next_steps("hello", "hello", std.path.PathFlavor.Windows, ".exe")
-        assert win_steps.contains("  blood run\n") && !win_steps.contains("blood build")
+        assert win_steps.contains("  luceX run\n") && !win_steps.contains("luceX build")
         let posix_steps = new_next_steps("hello", "hello", std.path.PathFlavor.Posix, "")
-        assert posix_steps.contains("  blood run\n") && !posix_steps.contains("blood build")
+        assert posix_steps.contains("  luceX run\n") && !posix_steps.contains("luceX build")
         let d = "$"
         for meta_path in ["dir with space", "a${d}b", "a`b", "a&b", "a(b)", "a;b"] {
             let posix_meta = new_next_steps(meta_path, "app", .Posix, "")
@@ -487,7 +487,7 @@ test "A22-P2-1: scaffold_package_in fails NotADir when stat returns NotFound but
 /// the authority that lets `main` wire `Stdio` (to `SystemStdio`) and, in the extra probe,
 /// provide `SystemFs`. Load, check, lint, test (compile + link + run) all stay green with the
 /// derived ceiling.
-test "blood new: a Model B scaffold without caps passes blood load, check, lint, and test end-to-end" {
+test "luceX new: a Model B scaffold without caps passes luceX load, check, lint, and test end-to-end" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv, std.sys.SystemProcess } {
         blood.dev_x64.enable_test_host_override()
         let tmp = std.r#test.TempDir.with_prefix("blood-new-e2e")?
@@ -542,7 +542,7 @@ test "blood new: a Model B scaffold without caps passes blood load, check, lint,
     }
 }
 
-test "blood new: rejects WinPrefixKind.Verbatim paths and emits Set-Location -LiteralPath for Windows leading '-' and Unicode bracket paths" {
+test "luceX new: rejects WinPrefixKind.Verbatim paths and emits Set-Location -LiteralPath for Windows leading '-' and Unicode bracket paths" {
     for bad_verbatim in ["\\\\?\\", "\\\\?\\Volume{01234567-89ab-cdef-0123-456789abcdef}\\app", "\\\\?\\PhysicalDrive0"] {
         let refused: bool = try {
             new_validate_path(bad_verbatim)?
@@ -565,7 +565,7 @@ test "blood new: rejects WinPrefixKind.Verbatim paths and emits Set-Location -Li
     assert new_next_steps("D:\\Smoke [v0.0.2] — 日本語\\hello", "hello", std.path.PathFlavor.Windows, ".exe").contains("  Set-Location -LiteralPath 'D:\\Smoke [v0.0.2] — 日本語\\hello'\n")
 }
 
-test "blood new: --workspace scaffolds valid workspace.blood, skips package/main, checks JSON, and formats next steps" {
+test "luceX new: --workspace scaffolds valid workspace.blood, skips package/main, checks JSON, and formats next steps" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-ws")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -577,9 +577,9 @@ test "blood new: --workspace scaffolds valid workspace.blood, skips package/main
         let ws_dir = std.path.join_in(flavor, root, "123-my-ws")
         let out = new_cli_run(["new", ws_dir.clone(), "--workspace"], db)
         assert out.code == 0u8
-        assert out.text.contains("created Blood workspace in $ws_dir")
-        assert !out.text.contains("blood load .") && !out.text.contains("blood build")
-        assert out.text.contains("blood new app") && out.text.contains("blood check") && out.text.contains("blood test")
+        assert out.text.contains("created luceX workspace in $ws_dir")
+        assert !out.text.contains("luceX load .") && !out.text.contains("luceX build")
+        assert out.text.contains("luceX new app") && out.text.contains("luceX check") && out.text.contains("luceX test")
         assert !(std.sys.Fs.exists(db)?)
 
         let ws_path = std.path.join_in(flavor, ws_dir, "workspace.blood")
@@ -612,7 +612,7 @@ test "blood new: --workspace scaffolds valid workspace.blood, skips package/main
 
         // Workspace next steps for POSIX, Windows, and ".".
         let here_ws = new_workspace_next_steps(".", std.path.PathFlavor.Posix)
-        assert here_ws.contains("created Blood workspace in .\n") && !here_ws.contains("  cd ") && !here_ws.contains("blood load .")
+        assert here_ws.contains("created luceX workspace in .\n") && !here_ws.contains("  cd ") && !here_ws.contains("luceX load .")
         let dash_posix = new_workspace_next_steps("-ws", std.path.PathFlavor.Posix)
         assert dash_posix.contains("  cd ./-ws\n")
         let bracket_win = new_workspace_next_steps("ws[1]", std.path.PathFlavor.Windows)
@@ -620,7 +620,7 @@ test "blood new: --workspace scaffolds valid workspace.blood, skips package/main
     }
 }
 
-test "blood new: --lib scaffolds entry-free manifest and pure lib.blood, checks JSON, refuses conflicts, and formats next steps" {
+test "luceX new: --lib scaffolds entry-free manifest and pure lib.blood, checks JSON, refuses conflicts, and formats next steps" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-lib")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -631,9 +631,9 @@ test "blood new: --lib scaffolds entry-free manifest and pure lib.blood, checks 
         let lib_dir = std.path.join_in(flavor, root, "my-lib")
         let out = new_cli_run(["new", lib_dir.clone(), "--lib"], db.clone())
         assert out.code == 0u8
-        assert out.text.contains("created Blood library 'my_lib' in $lib_dir\n")
-        assert !out.text.contains("blood load .") && !out.text.contains("blood build")
-        assert out.text.contains("blood check") && out.text.contains("blood test")
+        assert out.text.contains("created luceX library 'my_lib' in $lib_dir\n")
+        assert !out.text.contains("luceX load .") && !out.text.contains("luceX build")
+        assert out.text.contains("luceX check") && out.text.contains("luceX test")
         assert !(std.sys.Fs.exists(db)?)
 
         let pkg_path = std.path.join_in(flavor, lib_dir, "package.blood")
@@ -670,7 +670,7 @@ test "blood new: --lib scaffolds entry-free manifest and pure lib.blood, checks 
         // Explicit --name overrides the derived directory name.
         let named_dir = std.path.join_in(flavor, root, "foo")
         let r_named = new_cli_run(["new", named_dir.clone(), "--lib", "--name", "bar"], db.clone())
-        assert r_named.code == 0u8 && r_named.text.contains("created Blood library 'bar' in $named_dir\n")
+        assert r_named.code == 0u8 && r_named.text.contains("created luceX library 'bar' in $named_dir\n")
         let named_mf = blood.drive_core.pkg_decode(std.sys.Fs.read_text(std.path.join_in(flavor, named_dir, "package.blood"))?)?
         assert named_mf.name == "bar" && named_mf.entry == ""
         assert blood.parse(std.sys.Fs.read_text(std.path.join_in(flavor, named_dir, "lib.blood"))?)?.ns == "bar"
@@ -710,7 +710,7 @@ test "blood new: --lib scaffolds entry-free manifest and pure lib.blood, checks 
 
         // Library next steps for POSIX, Windows, and ".".
         let here_lib = new_lib_next_steps(".", "my_lib", std.path.PathFlavor.Posix)
-        assert here_lib == "created Blood library 'my_lib' in .\n\nNext steps:\n  blood check\n  blood test\n"
+        assert here_lib == "created luceX library 'my_lib' in .\n\nNext steps:\n  luceX check\n  luceX test\n"
         let dash_posix = new_lib_next_steps("-lib", "my_lib", std.path.PathFlavor.Posix)
         assert dash_posix.contains("  cd ./-lib\n")
         let bracket_win = new_lib_next_steps("lib[1]", "my_lib", std.path.PathFlavor.Windows)
@@ -718,7 +718,7 @@ test "blood new: --lib scaffolds entry-free manifest and pure lib.blood, checks 
     }
 }
 
-test "blood new: --lib scaffold passes blood load, check, lint, and test end-to-end without Stdio" {
+test "luceX new: --lib scaffold passes luceX load, check, lint, and test end-to-end without Stdio" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv, std.sys.SystemProcess } {
         blood.dev_x64.enable_test_host_override()
         let tmp = std.r#test.TempDir.with_prefix("blood-new-lib-e2e")?
@@ -763,7 +763,7 @@ test "blood new: --lib scaffold passes blood load, check, lint, and test end-to-
     }
 }
 
-test "blood new: refuses conflicting manifests, existing workspace targets, and symlinks without partial writes" {
+test "luceX new: refuses conflicting manifests, existing workspace targets, and symlinks without partial writes" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-conflict")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -861,7 +861,7 @@ test "blood new: refuses conflicting manifests, existing workspace targets, and 
     }
 }
 
-test "blood new: omitted PATH and explicit '.' scaffold in-place and derive package name from cwd basename" {
+test "luceX new: omitted PATH and explicit '.' scaffold in-place and derive package name from cwd basename" {
     if std.os.target() is .Windows | .Wasm { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let saved_cwd = provide { std.sys.FsSys } { std.sys.cwd()? }
@@ -879,8 +879,8 @@ test "blood new: omitted PATH and explicit '.' scaffold in-place and derive pack
         provide { PfPosixCwd } { let _ = PfPosixCwd.chdir(d_omit.clone())? }
         let r_omit = new_cli_run(["new"], "unused")
         assert r_omit.code == 0u8
-        assert r_omit.text.contains("created Blood package 'my_in_place' in .\n")
-        assert !r_omit.text.contains("  cd ") && !r_omit.text.contains("blood load .")
+        assert r_omit.text.contains("created luceX package 'my_in_place' in .\n")
+        assert !r_omit.text.contains("  cd ") && !r_omit.text.contains("luceX load .")
         let mf_omit = blood.drive_core.pkg_decode(std.sys.Fs.read_text(std.path.join_in(flavor, d_omit, "package.blood"))?)?
         assert mf_omit.name == "my_in_place" && mf_omit.entry == "my_in_place.main"
 
@@ -890,7 +890,7 @@ test "blood new: omitted PATH and explicit '.' scaffold in-place and derive pack
         provide { PfPosixCwd } { let _ = PfPosixCwd.chdir(d_dot.clone())? }
         let r_dot = new_cli_run(["new", "."], "unused")
         assert r_dot.code == 0u8
-        assert r_dot.text.contains("created Blood package 'explicit_dot' in .\n")
+        assert r_dot.text.contains("created luceX package 'explicit_dot' in .\n")
         assert !r_dot.text.contains("  cd ")
         let mf_dot = blood.drive_core.pkg_decode(std.sys.Fs.read_text(std.path.join_in(flavor, d_dot, "package.blood"))?)?
         assert mf_dot.name == "explicit_dot"
@@ -914,7 +914,7 @@ test "blood new: omitted PATH and explicit '.' scaffold in-place and derive pack
         provide { PfPosixCwd } { let _ = PfPosixCwd.chdir(d_ws.clone())? }
         let r_ws = new_cli_run(["new", "--workspace"], "unused")
         assert r_ws.code == 0u8
-        assert r_ws.text.contains("created Blood workspace in .\n") && !r_ws.text.contains("  cd ")
+        assert r_ws.text.contains("created luceX workspace in .\n") && !r_ws.text.contains("  cd ")
         assert std.sys.Fs.read_text(readme)? == "# keep\n"
         assert !(std.sys.Fs.exists(std.path.join_in(flavor, d_ws, "package.blood"))?)
         assert !(std.sys.Fs.exists(std.path.join_in(flavor, d_ws, "main.blood"))?)
@@ -938,7 +938,7 @@ test "blood new: omitted PATH and explicit '.' scaffold in-place and derive pack
         provide { PfPosixCwd } { let _ = PfPosixCwd.chdir(d_lib.clone())? }
         let r_lib = new_cli_run(["new", "--lib"], "unused")
         assert r_lib.code == 0u8
-        assert r_lib.text.contains("created Blood library 'my_lib_here' in .\n") && !r_lib.text.contains("  cd ")
+        assert r_lib.text.contains("created luceX library 'my_lib_here' in .\n") && !r_lib.text.contains("  cd ")
         let lib_mf = blood.drive_core.pkg_decode(std.sys.Fs.read_text(std.path.join_in(flavor, d_lib, "package.blood"))?)?
         assert lib_mf.name == "my_lib_here" && lib_mf.entry == ""
         assert std.sys.Fs.exists(std.path.join_in(flavor, d_lib, "lib.blood"))?
@@ -946,7 +946,7 @@ test "blood new: omitted PATH and explicit '.' scaffold in-place and derive pack
     }
 }
 
-test "blood new: rechecks target kind and conflicts across missing/../existing for workspace and package scaffolds" {
+test "luceX new: rechecks target kind and conflicts across missing/../existing for workspace and package scaffolds" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-dotdot")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -2419,7 +2419,7 @@ test "scaffold_package_posix rolls back created dirs and earlier sibling file wh
     }
 }
 
-test "blood new: lib.blood and main.blood share the canonical namespace header" {
+test "luceX new: lib.blood and main.blood share the canonical namespace header" {
     let lib = new_lib_blood("demo")
     let main = new_main_blood("demo")
     assert lib.starts_with("namespace demo\n") && !lib.contains("namespace demo;")
@@ -2428,7 +2428,7 @@ test "blood new: lib.blood and main.blood share the canonical namespace header" 
     assert main == "namespace demo\n\npub fn greet() -> str {\n    \"hello from demo\\n\"\n}\n\npub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {\n    std.sys.Stdio.write_out(greet())?\n}\n\ntest \"greets\" {\n    assert greet() == \"hello from demo\\n\"\n}\n"
 }
 
-test "b2990: blood new binary .gitignore ignores the built binary stem" {
+test "b2990: luceX new binary .gitignore ignores the built binary stem" {
     assert new_bin_gitignore("hello") == "${new_gitignore()}/hello\n"
     assert new_bin_gitignore("my_app") == "${new_gitignore()}/my_app\n"
     assert new_bin_gitignore("main") == "${new_gitignore()}/main\n"
@@ -2464,7 +2464,7 @@ test "b2990: blood new binary .gitignore ignores the built binary stem" {
     }
 }
 
-test "blood new: lowercases derived directory names and enforces binary entry-point casing" {
+test "luceX new: lowercases derived directory names and enforces binary entry-point casing" {
     assert new_derive_pkg_name("BloodHello") == "bloodhello"
     assert new_derive_pkg_name("My-Cool-App") == "my_cool_app"
     assert new_derive_pkg_name("already_ok") == "already_ok"
@@ -2579,7 +2579,7 @@ test "blood new: lowercases derived directory names and enforces binary entry-po
     }
 }
 
-test "blood new: reserved device name error distinguishes path, explicit --name, and derived name" {
+test "luceX new: reserved device name error distinguishes path, explicit --name, and derived name" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemEnv } {
         let tmp = std.r#test.TempDir.with_prefix("blood-new-reserved-msg")?
         defer std.r#test.TempDir.close_quiet(move tmp)

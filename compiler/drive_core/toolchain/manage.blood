@@ -859,7 +859,7 @@ priv fn tc_open_existing_real_dir_fd(path: str, label: str) -> Result<Option<std
 priv fn tc_open_existing_root_fd(clean: str, ver: str) -> Result<std.os.DirFd, str> needs { std.os.Libc } {
     match tc_open_existing_real_dir_fd(clean, "toolchain root") {
         Result.Ok(Option.Some(fd)) => Result.Ok(fd)
-        Result.Ok(Option.None) => Result.Err("toolchain $ver is not installed; run `blood toolchain install $ver`")
+        Result.Ok(Option.None) => Result.Err("toolchain $ver is not installed; run `luceX toolchain install $ver`")
         Result.Err(msg) => Result.Err(msg)
     }
 }
@@ -2295,7 +2295,7 @@ priv fn toolchain_set_default_with(
     }
     if os is .Windows | .Wasm {
         let hint = "use $TOOLCHAIN_ENV=$ver or tools/install/install.ps1"
-        return .Err("blood toolchain default is not yet supported on this platform; $hint")
+        return .Err("luceX toolchain default is not yet supported on this platform; $hint")
     }
     if tc_root == "" {
         return .Err("cannot determine toolchain directory (HOME/LOCALAPPDATA is unset or invalid)")
@@ -2303,7 +2303,7 @@ priv fn toolchain_set_default_with(
     let clean = tc_normalize_root_path(tc_root)?
     tc_check_root_not_symlink(clean)?
     if !tc_install_complete(clean, ver) {
-        return Result.Err("toolchain $ver is not installed; run `blood toolchain install $ver`")
+        return Result.Err("toolchain $ver is not installed; run `luceX toolchain install $ver`")
     }
     let style = host_path_style()
     let bin_dir = tc_bin_dir_for(style, clean)
@@ -2340,7 +2340,7 @@ priv fn toolchain_set_default_with(
                     Result.Err(_) => {}
                 }
             }
-            return Result.Err("toolchain $ver is not installed; run `blood toolchain install $ver`")
+            return Result.Err("toolchain $ver is not installed; run `luceX toolchain install $ver`")
         }
     }
     defer std.os.DirFd.close_quiet(move toolchains_fd)
@@ -2352,7 +2352,7 @@ priv fn toolchain_set_default_with(
     }
     let ver_fd = match ver_open {
         Result.Ok(fd) => fd
-        Result.Err(_) => return Result.Err("toolchain $ver is not installed; run `blood toolchain install $ver`")
+        Result.Err(_) => return Result.Err("toolchain $ver is not installed; run `luceX toolchain install $ver`")
     }
     defer std.os.DirFd.close_quiet(move ver_fd)
     let version_dir = tc_version_dir_for(style, clean, ver)
@@ -2366,7 +2366,7 @@ priv fn toolchain_set_default_with(
         Option.None => false
     }
     if !blood_ok {
-        return Result.Err("toolchain $ver is not installed; run `blood toolchain install $ver`")
+        return Result.Err("toolchain $ver is not installed; run `luceX toolchain install $ver`")
     }
     let store_open: Result<std.os.DirFd, std.os.Errno> = try {
         Result.Ok(ver_fd.open_dir_at_nofollow("std-store")?)
@@ -2375,7 +2375,7 @@ priv fn toolchain_set_default_with(
     }
     let store_fd = match store_open {
         Result.Ok(fd) => fd
-        Result.Err(_) => return Result.Err("toolchain $ver is not installed; run `blood toolchain install $ver`")
+        Result.Err(_) => return Result.Err("toolchain $ver is not installed; run `luceX toolchain install $ver`")
     }
     defer std.os.DirFd.close_quiet(move store_fd)
     let sysroot_rel = join_root_rel(join_root_rel(version_dir, "std-store"), "sysroot.k2")
@@ -2388,7 +2388,7 @@ priv fn toolchain_set_default_with(
         Option.None => false
     }
     if !sysroot_ok {
-        return Result.Err("toolchain $ver is not installed; run `blood toolchain install $ver`")
+        return Result.Err("toolchain $ver is not installed; run `luceX toolchain install $ver`")
     }
     let dev_rel = join_root_rel(version_dir, "blood-dev")
     let dev_entry = tc_fstatat_entry(ver_fd.borrow_dir(), "blood-dev", dev_rel)?
@@ -2796,7 +2796,7 @@ pub fn toolchain_format_list(entries: Vec<ToolchainEntry>) -> str {
 /// Returns `(output, exit_code)`.
 pub fn toolchain_exec(args: Vec<str>) -> (str, u8) needs { std.os.Libc } {
     if args.len() == 0u64 {
-        return ("usage: blood toolchain install <ver> | list | default <ver> | use <ver>\n", 2u8)
+        return ("usage: luceX toolchain install <ver> | list | default <ver> | use <ver>\n", 2u8)
     }
     let sub = args[0u64]
     let tc_root = toolchain_root_dir()
@@ -2810,7 +2810,7 @@ pub fn toolchain_exec(args: Vec<str>) -> (str, u8) needs { std.os.Libc } {
         }
     } else if sub == "install" {
         if args.len() != 2u64 {
-            return ("usage: blood toolchain install <ver>\n", 2u8)
+            return ("usage: luceX toolchain install <ver>\n", 2u8)
         }
         let ver = args[1u64]
         let repo = match toolchain_release_repo() {
@@ -2829,7 +2829,7 @@ pub fn toolchain_exec(args: Vec<str>) -> (str, u8) needs { std.os.Libc } {
         }
     } else if sub == "default" {
         if args.len() != 2u64 {
-            return ("usage: blood toolchain default <ver>\n", 2u8)
+            return ("usage: luceX toolchain default <ver>\n", 2u8)
         }
         let ver = args[1u64]
         match toolchain_set_default(tc_root, ver) {
@@ -2838,7 +2838,7 @@ pub fn toolchain_exec(args: Vec<str>) -> (str, u8) needs { std.os.Libc } {
         }
     } else if sub == "use" {
         if args.len() != 2u64 {
-            return ("usage: blood toolchain use <ver>\n", 2u8)
+            return ("usage: luceX toolchain use <ver>\n", 2u8)
         }
         let ver = args[1u64]
         let os = std.os.target()

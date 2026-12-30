@@ -3,7 +3,7 @@
 /// argv into a `CliInvocation` whose `Command` carries only the operands valid for its verb.
 namespace blood.drive;
 
-pub const DRIVE_CLI_NAME: str = "blood"
+pub const DRIVE_CLI_NAME: str = "luceX"
 
 pub const DRIVE_DEFAULT_DB: str = ".blood/store-main"
 
@@ -548,7 +548,7 @@ priv fn parse_verb_operands(kind: CommandVerb, verb: str, split: SplitFlags) -> 
         CommandVerb.Toolchain => Command.Toolchain { args: split.positionals.clone() }
         CommandVerb.Update => {
             if split.positionals.len() > 0u64 {
-                fail CliError.BadOperand { verb: verb.clone(), arg: split.positionals[0].clone(), want: "no positional arguments (use 'blood toolchain install <ver>' for a specific version)" }
+                fail CliError.BadOperand { verb: verb.clone(), arg: split.positionals[0].clone(), want: "no positional arguments (use 'luceX toolchain install <ver>' for a specific version)" }
             }
             Command.Update { check: split.switches.contains("--check"), offline: split.switches.contains("--offline") }
         }
@@ -1288,11 +1288,11 @@ pub const HELP_GROUPS: [HelpGroup; 3] = [
 /// rendering attaches the hint returned here.
 pub fn retired_verb_hint(word: str) -> Option<str> {
     match word {
-        "edit" => Option<str>.Some("edit the files on disk, then run `blood check` and `blood test`")
-        "status" => Option<str>.Some("`blood --version` names the compiler and `blood check` reports the checkout")
+        "edit" => Option<str>.Some("edit the files on disk, then run `luceX check` and `luceX test`")
+        "status" => Option<str>.Some("`luceX --version` names the compiler and `luceX check` reports the checkout")
         "forge" => Option<str>.Some("removed (Forge was deleted; Git, path, and official deps remain)")
         "key" => Option<str>.Some("removed (Forge signing keys were deleted)")
-        "daemon" => Option<str>.Some("run `blood check` and `blood build` directly (one-shot runs reuse the store)")
+        "daemon" => Option<str>.Some("run `luceX check` and `luceX build` directly (one-shot runs reuse the store)")
         _ => Option<str>.None
     }
 }
@@ -1325,7 +1325,7 @@ priv fn help_column(s: str, width: u64) -> str {
     out
 }
 
-pub const HELP_USAGE: str = "usage: blood [options] <verb> [args]\n"
+pub const HELP_USAGE: str = "usage: luceX [options] <verb> [args]\n"
 
 /// The power verbs `--help` points at without printing a line each; `--help-all` has every
 /// synopsis. Every word must be a real verb (`verb_spec`), so the footer never advertises a
@@ -1338,9 +1338,9 @@ pub fn cli_usage() -> str {
     for ev in EVERYDAY_VERBS { out.push("  ${help_column(ev.verb, 11)}${ev.blurb}\n") }
     out.push("\n")
     out.push("flags: --db DIR · --store-branch NAME · --json · --color WHEN · --no-color · --frozen · --self-profile · -V\n")
-    out.push("more:  blood <verb> -h · blood --help-all ($HELP_MORE_VERBS)\n")
-    out.push("New to Blood? Run `blood guide` (language/CLI), `blood guide std` (stdlib cheat sheet), or `blood guide list` (all topics).\n")
-    out.push("Upgrading? Run `blood rewrite --to VERSION` (Linux/macOS) or `blood guide upgrading`.\n")
+    out.push("more:  luceX <verb> -h · luceX --help-all ($HELP_MORE_VERBS)\n")
+    out.push("New to luceX? Run `luceX guide` (language/CLI), `luceX guide std` (stdlib cheat sheet), or `luceX guide list` (all topics).\n")
+    out.push("Upgrading? Run `luceX rewrite --to VERSION` (Linux/macOS) or `luceX guide upgrading`.\n")
     out
 }
 
@@ -1350,12 +1350,12 @@ pub fn cli_help_all() -> str {
     for g in HELP_GROUPS {
         out.push("\n${g.title}\n")
         for sp in help_group_verbs(g) {
-            if sp.args_help == "" { out.push("  blood ${sp.verb}\n") } else { out.push("  blood ${help_column(sp.verb, 16)}${sp.args_help}\n") }
+            if sp.args_help == "" { out.push("  luceX ${sp.verb}\n") } else { out.push("  luceX ${help_column(sp.verb, 16)}${sp.args_help}\n") }
         }
     }
     let globals = std.text.join(global_flag_helps(GlobalFlagScope {}), ", ")
     out.push("\nGlobal flags: $globals\n")
-    out.push("Run 'blood --help' for the everyday verbs.\n")
+    out.push("Run 'luceX --help' for the everyday verbs.\n")
     out
 }
 
@@ -1457,7 +1457,7 @@ priv fn verb_help_notes(word: str) -> Vec<str> {
             },
         ]
         "load" => [
-            "DIR should be the package or workspace root, not a workspace member directory; for a workspace, run from the workspace root (for example 'blood load .').",
+            "DIR should be the package or workspace root, not a workspace member directory; for a workspace, run from the workspace root (for example 'luceX load .').",
         ]
         "pkg" => [
             "pkg does not open a store; --branch names pkg add's dependency git branch, and every other pkg subcommand rejects it.",
@@ -1473,7 +1473,7 @@ priv fn verb_help_notes(word: str) -> Vec<str> {
             "--to VERSION runs bundled release migrations in (from, VERSION], stops at any bridge release, and updates an existing toolchain pin (unless --in is passed). Unpinned workspaces and RULES.blood with from_before require --from VERSION.",
             "--in DIR takes a relative directory inside the workspace (repeatable; not a single file or absolute path).",
             "Caution: explicit-visibility stamps pub without guessing priv.",
-            "See 'blood guide upgrading' for the full release upgrade workflow.",
+            "See 'luceX guide upgrading' for the full release upgrade workflow.",
         ]
         "lint" => [
             "Reads optional blood-lint.json at the manifest root (or current directory when no manifest root is found): allow (rule codes to disable), affine (qualified declarations skipped by unmarked_copy), lexicon (bool, default false; enables naming, style, and advice-level API-bloat rules on non-test paths; naming rules stay outside blood/blood.*, while private bool_param_flag, too_many_params, result_str_return, enum_none_variant, and the API-bloat rules also cover blood/blood.* when blood_repo is true), cache_keys (bool, default false; compiler-repo opt-in for advice-level cache-key rules in non-test compiler/ and pkg/core/), and blood_repo (bool, default false; Blood-repo opt-in for ambient_libc, feature_other, wildcard_enum_match, multi_letter_generic on non-test std/ with a std. prefix, retired_codename_prefix, and unwired_export skips on pkg/, docs/, and std/).",
@@ -1487,7 +1487,7 @@ priv fn verb_help_notes(word: str) -> Vec<str> {
                 let env = "env: BLOOD_JOBS=N (parallel workers; "
                 env.push("default uses RAM/cgroup memory limit), ")
                 env.push("BLOOD_CPU=native|generic|none|CPU (target CPU override; ")
-                env.push("generic/none omits the CPU flag; see 'blood guide perf')")
+                env.push("generic/none omits the CPU flag; see 'luceX guide perf')")
                 env
             },
         ]
@@ -1501,7 +1501,7 @@ pub fn verb_help(word: str) -> str {
         Option.Some(s) => s
         Option.None => return cli_usage()
     }
-    let out = "usage: blood ${sp.verb}"
+    let out = "usage: luceX ${sp.verb}"
     if sp.args_help != "" { out.push(" ${sp.args_help}") }
     out.push("\n")
     if word != "test" && sp.flags != "" {
@@ -1538,14 +1538,14 @@ priv fn parse_trailing_output_flag(
 /// Concise suggestion for common unfamiliar CLI verbs (distinct from V1-retired [[retired_verb_hint]]).
 priv fn unknown_verb_hint(word: str) -> Option<str> {
     match word {
-        "add" => Option<str>.Some("did you mean 'blood pkg add'?")
-        "init" => Option<str>.Some("did you mean 'blood new'?")
-        "doc" => Option<str>.Some("did you mean 'blood show --docs'?")
+        "add" => Option<str>.Some("did you mean 'luceX pkg add'?")
+        "init" => Option<str>.Some("did you mean 'luceX new'?")
+        "doc" => Option<str>.Some("did you mean 'luceX show --docs'?")
         "fmt" => Option<str>.Some("formatting is not implemented yet")
         "publish" => Option<str>.Some("Blood has no central registry; push a Git repo and tag it (e.g. git tag v0.1.0 && git push --tags)")
-        "migrate" => .Some("did you mean 'blood rewrite (--to VERSION | --pass NAME | RULES.blood)'?")
-        "upgrade" => .Some("did you mean 'blood update' (update the compiler) or 'blood rewrite --to VERSION' (migrate a workspace)?")
-        "fix" => .Some("did you mean 'blood lint --fix' (or 'blood rewrite' for migrations)?")
+        "migrate" => .Some("did you mean 'luceX rewrite (--to VERSION | --pass NAME | RULES.blood)'?")
+        "upgrade" => .Some("did you mean 'luceX update' (update the compiler) or 'luceX rewrite --to VERSION' (migrate a workspace)?")
+        "fix" => .Some("did you mean 'luceX lint --fix' (or 'luceX rewrite' for migrations)?")
         _ => Option<str>.None
     }
 }
@@ -1570,7 +1570,7 @@ pub fn cli_error_message(err: CliError) -> str {
         CliError.HelpRequested | CliError.VerbHelpRequested { .. } | CliError.HelpAllRequested | CliError.VersionRequested => ""
         CliError.MissingCommand => "missing command"
         CliError.UnknownCommand { verb } => match retired_verb_hint(verb) {
-            Option.Some(hint) => "`blood $verb` is retired; $hint"
+            Option.Some(hint) => "`luceX $verb` is retired; $hint"
             Option.None => match unknown_verb_hint(verb) {
                 Option.Some(hint) => "unknown command '$verb'\n$hint"
                 Option.None => "unknown command '$verb'"
@@ -1629,7 +1629,7 @@ pub fn render_cli_error_for(err: CliError, verb_hint: str) -> str {
         CliError.VersionRequested => DRIVE_CLI_NAME
         CliError.MissingCommand => cli_usage()
         CliError.UnknownCommand { verb } => match retired_verb_hint(verb) {
-            Option.Some(hint) => "`blood $verb` is retired; $hint"
+            Option.Some(hint) => "`luceX $verb` is retired; $hint"
             Option.None => "${cli_error_message(err)}\n${cli_usage()}"
         }
         CliError.UnknownFlag { .. } | CliError.MissingValue { .. } | CliError.MissingOperand { .. } | CliError.ExtraOperand { .. } | CliError.BadOperand { .. } =>
@@ -2733,7 +2733,7 @@ priv fn pkg_check_allowed_flags(sub: str, split: SplitFlags, allowed: Vec<str>) 
     for (flag, _) in split.ordered {
         if is_global_flag(flag) { continue }
         if !allowed.contains(flag) {
-            fail CliError.BadOperand { verb: "pkg $sub", arg: flag.clone(), want: "$flag is not valid for `blood pkg $sub`", refusal: true }
+            fail CliError.BadOperand { verb: "pkg $sub", arg: flag.clone(), want: "$flag is not valid for `luceX pkg $sub`", refusal: true }
         }
     }
 }
@@ -2889,7 +2889,7 @@ priv fn parse_pkg_command(mut pos: ArgCursor, split: SplitFlags) -> Command fail
         return Command.Pkg { req: PkgRequest.Search { query: std.text.join(words, " ") }, offline: false }
     }
     if sub == "publish" {
-        fail CliError.BadOperand { verb: "pkg", arg: sub, want: "no central registry; push a Git repo and tag it (e.g. git tag v0.1.0 && git push --tags), then consumers run `blood pkg add github:owner/repo@v0.1.0`", refusal: true }
+        fail CliError.BadOperand { verb: "pkg", arg: sub, want: "no central registry; push a Git repo and tag it (e.g. git tag v0.1.0 && git push --tags), then consumers run `luceX pkg add github:owner/repo@v0.1.0`", refusal: true }
     }
     fail CliError.BadOperand { verb: "pkg", arg: sub, want: "add, remove, update, lock, fetch, why, info or search" }
 }

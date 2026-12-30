@@ -1217,7 +1217,7 @@ priv fn cc_prereq_hint_for(
                 return .Some(pgo_profile_mismatch_hint(cc_prog, resolved_cc, clang_major, cc_is_apple, os))
             }
             if os is .Windows && stderr_cpu_conflict(stderr) is .Some((other, cpu)) {
-                let retarget = if other == "x86" { "" } else { " To build for $other, run `blood build` with `--target windows-$other`." }
+                let retarget = if other == "x86" { "" } else { " To build for $other, run `luceX build` with `--target windows-$other`." }
                 let prompt = if cpu == "x64" { ", or open the `x64 Native Tools Command Prompt` (in PowerShell: `Enter-VsDevShell` with `-Arch amd64`)" } else { "" }
                 return .Some("hint: the linker builds for $cpu, but got a file for $other.$retarget To build for $cpu, link the $cpu version of that file. If `LIB` points to Windows or Visual Studio libraries for $other, clear it$prompt.")
             }

@@ -547,9 +547,9 @@ test "toolchain_update_exec_with handles offline, 404, 304, paused rollout, and 
         assert check_code == 1u8
         assert check_out.contains("blood 0.1.0 -> 0.1.2\n")
         assert check_out.contains("Notes: https://notes.invalid/release\n")
-        assert check_out.contains("run `blood update` first")
-        assert !check_out.contains("blood rewrite --to")
-        assert check_out.contains("`BLOOD_TOOLCHAIN=local blood guide upgrading`")
+        assert check_out.contains("run `luceX update` first")
+        assert !check_out.contains("luceX rewrite --to")
+        assert check_out.contains("`BLOOD_TOOLCHAIN=local luceX guide upgrading`")
         let check_log = upd_read("$ctrl/curl.log")?
         assert !check_log.contains("releases/download")
         assert !check_log.contains("SHA256SUMS.txt")
@@ -722,7 +722,7 @@ test "toolchain_update_exec_with gates partial rollout cohorts locally without t
         let (mid_unix_out, mid_unix_code) = toolchain_update_exec_with(false, false, "0.1.0", self_exe, root_mid.clone(), project, std.os.Os.Linux, std.os.CpuArch.X86_64)
         assert mid_unix_code == 0u8
         assert mid_unix_out.contains("rolling out (25%)")
-        assert mid_unix_out.contains("'blood toolchain install 0.1.2' and 'blood toolchain default 0.1.2'")
+        assert mid_unix_out.contains("'luceX toolchain install 0.1.2' and 'luceX toolchain default 0.1.2'")
         let mid_log = upd_read("$ctrl/curl.log")?
         assert !mid_log.contains(".tar.gz")
         assert !mid_log.contains("SHA256SUMS.txt")
@@ -755,7 +755,7 @@ test "toolchain_update_exec_with gates partial rollout cohorts locally without t
         let (high_unix_out, high_unix_code) = toolchain_update_exec_with(false, false, "0.1.0", self_exe, root_high.clone(), project, std.os.Os.Linux, std.os.CpuArch.X86_64)
         assert high_unix_code == 0u8
         assert high_unix_out.contains("rolling out (50%)")
-        assert high_unix_out.contains("'blood toolchain install 0.1.2' and 'blood toolchain default 0.1.2'")
+        assert high_unix_out.contains("'luceX toolchain install 0.1.2' and 'luceX toolchain default 0.1.2'")
         upd_set_ctrl(ctrl.clone(), "200", manifest50.clone(), "ETag: \"etag-partial\"\r\n")?
         let (high_win_out, high_win_code) = toolchain_update_exec_with(false, false, "0.1.0", self_exe, root_high.clone(), project, std.os.Os.Windows, std.os.CpuArch.X86_64)
         assert high_win_code == 0u8
@@ -777,7 +777,7 @@ test "toolchain_update_exec_with gates partial rollout cohorts locally without t
         assert dispatch_hint_code == 0u8
         assert dispatch_hint_out.contains("rolling out (25%)")
         assert dispatch_hint_out.contains("install.ps1 -Version '0.1.2' -Repo 'anomalyco/blood' -ExpectedSha256 '$h_win' -InstallRoot 'C:\\Users\\dev\\AppData\\Local\\Blood\\toolchains\\v0.1.2' -NoPathUpdate")
-        assert dispatch_hint_out.contains("Then activate it in PowerShell 7 with:\n  $$env:BLOOD_TOOLCHAIN = '0.1.2'\n(Or pin a project with: blood toolchain use 0.1.2)\n")
+        assert dispatch_hint_out.contains("Then activate it in PowerShell 7 with:\n  $$env:BLOOD_TOOLCHAIN = '0.1.2'\n(Or pin a project with: luceX toolchain use 0.1.2)\n")
         assert !dispatch_hint_out.ends_with("\n\n")
         host_setenv(TOOLCHAIN_REPO_ENV, "acme/blood-fork")
         upd_set_ctrl(ctrl.clone(), "200", manifest25.clone(), "ETag: \"etag-partial\"\r\n")?
@@ -840,7 +840,7 @@ test "toolchain_update_exec_with refuses unmanaged installs and prints Windows i
         assert win_check_code == 1u8
         assert win_check_out.contains("blood 0.1.0 -> 0.1.2\n")
         assert !win_check_out.contains("install.ps1")
-        assert !win_check_out.contains("blood rewrite")
+        assert !win_check_out.contains("luceX rewrite")
         assert win_check_out.contains(toolchain_guide_cmd_for(.Windows, true))
 
         upd_set_ctrl(ctrl.clone(), "200", manifest.clone(), "")?
@@ -862,8 +862,8 @@ test "toolchain_update_exec_with refuses unmanaged installs and prints Windows i
         assert !win_out.contains("scripts/install.ps1")
         assert !win_out.contains("-Version 'latest'")
         assert !win_out.contains("-InstallRoot")
-        assert !win_out.contains("blood rewrite")
-        assert win_out.contains("blood toolchain use 0.1.2") && win_out.contains("then run `blood lint --fix`")
+        assert !win_out.contains("luceX rewrite")
+        assert win_out.contains("luceX toolchain use 0.1.2") && win_out.contains("then run `luceX lint --fix`")
         assert win_out.contains(toolchain_guide_cmd_for(.Windows, true))
         assert !upd_read("$ctrl/curl.log")?.contains("releases/download")
 
@@ -887,15 +887,15 @@ test "toolchain_update_exec_with refuses unmanaged installs and prints Windows i
         assert ordinary_code == 0u8
         assert ordinary_out.contains("-InstallRoot 'C:\\Users\\O''Brien\\AppData\\Local\\Programs\\Blood'")
         assert !ordinary_out.contains("-NoPathUpdate")
-        assert !ordinary_out.contains("blood toolchain default")
+        assert !ordinary_out.contains("luceX toolchain default")
 
         let win_tc_root = "C:\\Users\\dev\\AppData\\Local\\Blood\\"
         upd_set_ctrl(ctrl.clone(), "200", manifest.clone(), "")?
         let (dispatch_out, dispatch_code) = toolchain_update_exec_with(false, false, "0.1.0", "c:\\users\\dev\\appdata\\local\\blood\\toolchains\\v0.1.0\\bin\\blood.exe", win_tc_root, project, std.os.Os.Windows, std.os.CpuArch.X86_64)
         assert dispatch_code == 0u8
         assert dispatch_out.contains("-Version '0.1.2' -Repo 'anomalyco/blood' -ExpectedSha256 '$h_win' -InstallRoot 'C:\\Users\\dev\\AppData\\Local\\Blood\\toolchains\\v0.1.2' -NoPathUpdate")
-        assert dispatch_out.contains("Then activate it in PowerShell 7 with:\n  $$env:BLOOD_TOOLCHAIN = '0.1.2'\n(Or pin a project with: blood toolchain use 0.1.2)\n")
-        assert !dispatch_out.contains("blood toolchain default")
+        assert dispatch_out.contains("Then activate it in PowerShell 7 with:\n  $$env:BLOOD_TOOLCHAIN = '0.1.2'\n(Or pin a project with: luceX toolchain use 0.1.2)\n")
+        assert !dispatch_out.contains("luceX toolchain default")
 
         upd_set_ctrl(ctrl.clone(), "200", manifest.clone(), "")?
         let (drive_root_out, drive_root_code) = toolchain_update_exec_with(false, false, "0.1.0", "C:\\bin\\blood.exe", tc_root, project, std.os.Os.Windows, std.os.CpuArch.X86_64)
@@ -1009,11 +1009,11 @@ test "toolchain_update_exec_with rejects SHA-256 mismatch and installs a verifie
         assert ok_out.contains("blood 0.1.0 -> 0.1.2\n")
         assert ok_out.contains("Notes: https://example.invalid/notes\n")
         assert ok_out.contains("This project pins 0.1.0 in $project/workspace.blood and will keep using it.\n")
-        assert ok_out.contains("To move it: blood toolchain use 0.1.2\n")
+        assert ok_out.contains("To move it: luceX toolchain use 0.1.2\n")
         assert ok_out.contains("Older release notes: https://github.com/")
-        assert ok_out.contains("Migrate: preview with `BLOOD_TOOLCHAIN=local blood rewrite --to 0.1.2 --from 0.1.0`")
-        assert ok_out.contains("`BLOOD_TOOLCHAIN=local blood guide upgrading`")
-        assert ok_out.contains("Note: to update project dependencies, run 'blood pkg update'.\n")
+        assert ok_out.contains("Migrate: preview with `BLOOD_TOOLCHAIN=local luceX rewrite --to 0.1.2 --from 0.1.0`")
+        assert ok_out.contains("`BLOOD_TOOLCHAIN=local luceX guide upgrading`")
+        assert ok_out.contains("Note: to update project dependencies, run 'luceX pkg update'.\n")
         assert tc_install_complete(tc_root, "0.1.2")
         provide { std.sys.SystemFs } {
             assert std.sys.Fs.read_link("$tc_root/default")? == "toolchains/v0.1.2"
@@ -1064,7 +1064,7 @@ test "toolchain_update_exec_with prevents downgrade and handles already-on-pause
         let (downgrade_check_out, downgrade_check_code) = toolchain_update_exec_with(true, false, "0.1.5", self_exe, tc_root, project, std.os.Os.Linux, std.os.CpuArch.X86_64)
         assert downgrade_check_code == 0u8
         assert downgrade_check_out.contains("newer than stable")
-        assert downgrade_check_out.contains("'blood toolchain install 0.1.2' and 'blood toolchain default 0.1.2'")
+        assert downgrade_check_out.contains("'luceX toolchain install 0.1.2' and 'luceX toolchain default 0.1.2'")
         let downgrade_check_log = upd_read("$ctrl/curl.log")?
         assert !downgrade_check_log.contains("releases/download")
         assert !downgrade_check_log.contains(".tar.gz")
@@ -1073,7 +1073,7 @@ test "toolchain_update_exec_with prevents downgrade and handles already-on-pause
         let (downgrade_out, downgrade_code) = toolchain_update_exec_with(false, false, "0.1.5", self_exe, tc_root, project, std.os.Os.Linux, std.os.CpuArch.X86_64)
         assert downgrade_code == 0u8
         assert downgrade_out.contains("newer than stable")
-        assert downgrade_out.contains("'blood toolchain install 0.1.2' and 'blood toolchain default 0.1.2'")
+        assert downgrade_out.contains("'luceX toolchain install 0.1.2' and 'luceX toolchain default 0.1.2'")
         let downgrade_log = upd_read("$ctrl/curl.log")?
         assert !downgrade_log.contains("releases/download")
         assert !downgrade_log.contains(".tar.gz")
@@ -1322,7 +1322,7 @@ test "driveUpdateC64C67" {
         assert hint_out.contains("rolling out (25%)")
         assert hint_out.contains("-NoPathUpdate")
         assert hint_out.contains("$$env:BLOOD_TOOLCHAIN = '0.1.2'")
-        assert hint_out.contains("blood toolchain use 0.1.2")
+        assert hint_out.contains("luceX toolchain use 0.1.2")
         assert !hint_out.contains("\n\n")
 
         // Non-dispatcher Windows and POSIX partial-rollout hints omit activation guidance.
@@ -1348,7 +1348,7 @@ test "driveUpdateC64C67" {
         let (posix_hint_out, posix_hint_code) = update_handle_body(false, "0.1.0", "/home/dev/.blood/bin/blood", posix_root, "https://release.invalid", ".", std.os.Os.Linux, "linux-x64", partial_manifest, Option<str>.None)
         assert posix_hint_code == 0u8
         assert posix_hint_out.contains("rolling out (25%)")
-        assert posix_hint_out.contains("'blood toolchain install 0.1.2'")
+        assert posix_hint_out.contains("'luceX toolchain install 0.1.2'")
         assert !posix_hint_out.contains("Then activate it")
         assert !posix_hint_out.contains("\n\n")
 
@@ -1475,24 +1475,24 @@ test "update upgrade guidance: skipped-release notes, nofollow release docs, and
     assert !update_skips_release("0.0.01", "0.0.22")
     assert !update_skips_release("0.0.20-rc.1", "0.0.22")
     let linux_old = update_migrate_hint_for(.Linux, "0.0.27", .Some("0.0.25"), true)
-    assert linux_old.contains("`BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.27 --from 0.0.25`")
-    assert linux_old.contains("`BLOOD_TOOLCHAIN=local blood guide upgrading`")
-    assert linux_old.contains("blood lint --fix")
+    assert linux_old.contains("`BLOOD_TOOLCHAIN=local luceX rewrite --to 0.0.27 --from 0.0.25`")
+    assert linux_old.contains("`BLOOD_TOOLCHAIN=local luceX guide upgrading`")
+    assert linux_old.contains("luceX lint --fix")
     let linux_ok = update_migrate_hint_for(.Linux, "0.0.27", .Some("0.0.26"), false)
-    assert linux_ok.contains("`blood rewrite --to 0.0.27 --from 0.0.26`")
+    assert linux_ok.contains("`luceX rewrite --to 0.0.27 --from 0.0.26`")
     assert !linux_ok.contains("BLOOD_TOOLCHAIN=local")
     let linux_no_from = update_migrate_hint_for(.Linux, "0.0.26")
-    assert linux_no_from.contains("`blood rewrite --to 0.0.26 --from <previous-version>`")
+    assert linux_no_from.contains("`luceX rewrite --to 0.0.26 --from <previous-version>`")
     let linux_back = update_migrate_hint_for(.Linux, "0.0.25", .Some("0.0.26"), true)
-    assert !linux_back.contains("blood rewrite") && !linux_back.contains("blood lint")
-    assert !update_migrate_hint_for(.Linux, "0.0.27-dev.20261227.1", .Some("0.0.26")).contains("blood rewrite")
+    assert !linux_back.contains("luceX rewrite") && !linux_back.contains("luceX lint")
+    assert !update_migrate_hint_for(.Linux, "0.0.27-dev.20261227.1", .Some("0.0.26")).contains("luceX rewrite")
     let win_hint = update_migrate_hint_for(.Windows, "0.0.26", .Some("0.0.25"), true)
-    assert !win_hint.contains("blood rewrite") && win_hint.contains("blood toolchain use 0.0.26")
-    assert win_hint.contains("then run `blood lint --fix`") && win_hint.contains(toolchain_guide_cmd_for(.Windows, true))
+    assert !win_hint.contains("luceX rewrite") && win_hint.contains("luceX toolchain use 0.0.26")
+    assert win_hint.contains("then run `luceX lint --fix`") && win_hint.contains(toolchain_guide_cmd_for(.Windows, true))
     assert !update_migrate_hint_for(.Windows, "0.0.26", .Some("0.0.25"), false).contains("after installing")
     let check_pin = update_pin_notice("0.0.25", "package.blood", "0.0.26", false)
-    assert check_pin.contains("After updating, move it with: blood toolchain use 0.0.26\n")
-    assert !check_pin.contains("blood rewrite")
+    assert check_pin.contains("After updating, move it with: luceX toolchain use 0.0.26\n")
+    assert !check_pin.contains("luceX rewrite")
     assert update_skipped_notes_line("0.0.20", "0.0.21", "anomalyco/blood") == ""
     assert update_skipped_notes_line("0.0.20", "0.0.22", "anomalyco/blood")
         == "Older release notes: https://github.com/anomalyco/blood/releases (notes above cover only v0.0.22)\n"
@@ -1615,9 +1615,9 @@ test "update_handle_body downgrade hint names install.ps1 on Windows" {
             assert out.contains("-ExpectedSha256 '$h_win'")
             assert out.contains("-InstallRoot '$tc_root\\toolchains\\v9.9.7' -NoPathUpdate")
             assert out.contains("BLOOD_TOOLCHAIN = '9.9.7'")
-            assert out.contains("blood toolchain use 9.9.7")
-            assert !out.contains("blood toolchain install")
-            assert !out.contains("blood toolchain default")
+            assert out.contains("luceX toolchain use 9.9.7")
+            assert !out.contains("luceX toolchain install")
+            assert !out.contains("luceX toolchain default")
         }
 
         // Versions below OLDEST_CHECKOUT_PIN omit `blood toolchain use`; paused manifests omit
@@ -1631,7 +1631,7 @@ test "update_handle_body downgrade hint names install.ps1 on Windows" {
         assert old_out.contains("install.ps1 -Version '0.0.17' -Repo 'acme/blood-fork'")
         assert !old_out.contains("-ExpectedSha256")
         assert old_out.contains("BLOOD_TOOLCHAIN = '0.0.17'")
-        assert !old_out.contains("blood toolchain use")
+        assert !old_out.contains("luceX toolchain use")
     }
 }
 

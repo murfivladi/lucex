@@ -1454,7 +1454,7 @@ priv fn hc_render_err(msg: str, fmt: blood.diag.RenderFormat) -> blood.diag.Rend
 pub fn exec_cache(req: CacheRequest, read_only_store: bool, fmt: blood.diag.RenderFormat, db: str = "") -> blood.diag.Rendered needs { std.os.Libc } {
     let CacheRequest.Prune { max_gb, dry_run } = req
     if read_only_store && !dry_run {
-        return hc_render_err("`blood cache prune` cannot modify the cache with --read-only-store (pass --dry-run to inspect)", fmt)
+        return hc_render_err("`luceX cache prune` cannot modify the cache with --read-only-store (pass --dry-run to inspect)", fmt)
     }
     let cap_bytes: u64 = match max_gb {
         .Some(gb) => host_cache_gb_to_bytes(gb)

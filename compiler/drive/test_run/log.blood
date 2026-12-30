@@ -536,7 +536,7 @@ pub fn render_test_run_last(log: TestRunLog, fmt: blood.diag.RenderFormat) -> bl
     if log.cached > 0u64 { text.push(" cached=${log.cached}") }
     if log.omitted > 0u64 { text.push(" omitted=${log.omitted}") }
     text.push("\n")
-    if log.failed_only { text.push("note: failed-only rerun (not a full suite run); run `blood test` to verify all tests\n") }
+    if log.failed_only { text.push("note: failed-only rerun (not a full suite run); run `luceX test` to verify all tests\n") }
     blood.diag.Rendered { text, code: 0u8 }
 }
 
@@ -627,8 +627,8 @@ priv fn test_run_log_load_for_db(db: str) -> TestRunLoad needs { std.os.Libc } {
 pub fn exec_test_last(db: str, fmt: blood.diag.RenderFormat) -> blood.diag.Rendered needs { std.os.Libc } {
     match test_run_log_load_for_db(db) {
         TestRunLoad.Found { log } => render_test_run_last(log, fmt)
-        TestRunLoad.Missing => cli_usage_refusal("no saved test run found; run `blood test` first", fmt)
-        TestRunLoad.Invalid { why } => cli_usage_refusal("last saved test run is unreadable ($why); run `blood test` to replace it", fmt)
+        TestRunLoad.Missing => cli_usage_refusal("no saved test run found; run `luceX test` first", fmt)
+        TestRunLoad.Invalid { why } => cli_usage_refusal("last saved test run is unreadable ($why); run `luceX test` to replace it", fmt)
     }
 }
 
@@ -647,8 +647,8 @@ priv fn test_run_log_id_trust(db: str, log: TestRunLog) -> TestRunIdTrust needs 
 /// Read-only target resolver for `blood test --failed`.
 pub fn resolve_test_failed_targets(db: str, fmt: blood.diag.RenderFormat) -> FailedTargetsOutcome needs { std.os.Libc } {
     match test_run_log_load_for_db(db) {
-        TestRunLoad.Missing => FailedTargetsOutcome.Done { rendered: cli_usage_refusal("no saved test run found; run `blood test` first", fmt) }
-        TestRunLoad.Invalid { why } => FailedTargetsOutcome.Done { rendered: cli_usage_refusal("last saved test run is unreadable ($why); run `blood test` to replace it", fmt) }
+        TestRunLoad.Missing => FailedTargetsOutcome.Done { rendered: cli_usage_refusal("no saved test run found; run `luceX test` first", fmt) }
+        TestRunLoad.Invalid { why } => FailedTargetsOutcome.Done { rendered: cli_usage_refusal("last saved test run is unreadable ($why); run `luceX test` to replace it", fmt) }
         TestRunLoad.Found { log } => {
             let raw_targets = test_run_log_failed_entries(log)
             if raw_targets.len() != 0u64 {
@@ -662,9 +662,9 @@ pub fn resolve_test_failed_targets(db: str, fmt: blood.diag.RenderFormat) -> Fai
             let refused = if log.refused >= log.refusals.len() { log.refused } else { log.refusals.len() }
             let clean = log.ok && log.exit_code == 0u8 && log.failed == 0u64 && refused == 0u64
             let msg = if refused > 0u64 {
-                "last saved test run had refusals and no failed tests to rerun (refused=$refused; run `blood test --last` to inspect)"
+                "last saved test run had refusals and no failed tests to rerun (refused=$refused; run `luceX test --last` to inspect)"
             } else if !clean {
-                "last saved test run did not pass and recorded no failed tests (exit=${log.exit_code}, failed=${log.failed}; run `blood test --last` to inspect)"
+                "last saved test run did not pass and recorded no failed tests (exit=${log.exit_code}, failed=${log.failed}; run `luceX test --last` to inspect)"
             } else { "no failed tests in the last saved run (passed=${log.passed})" }
             let code: u8 = if clean { 0u8 } else { 2u8 }
             let rendered = if fmt is blood.diag.RenderFormat.Json {

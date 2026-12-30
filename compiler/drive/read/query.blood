@@ -250,7 +250,7 @@ priv fn q_dead_exclusions(roots: Vec<str>) -> Vec<str> {
     let std_hooks = "blood.resolve.implicit_std_names, quote_std_names, std.test.RecordAsserts"
     [
         "tests (DefTag.Test: test-runner roots; used to classify test-only definitions)",
-        "benchmarks (public bench_* entry points matching blood bench discovery; test-file benchmarks classify test-only definitions)",
+        "benchmarks (public bench_* entry points matching luceX bench discovery; test-file benchmarks classify test-only definitions)",
         "trait impls (DefTag.Impl: selected implicitly by trait dispatch)",
         "entry points (program roots: ${std.text.join(roots, ", ")})",
         "compiler/runtime/std implicit hooks ($rt_hooks, $std_hooks)",
@@ -1075,7 +1075,7 @@ priv fn defs_render_index(matches: Vec<DefMatch>) -> str {
     let groups = defs_index_groups(matches)
     let total = matches.len()
     let n_groups = groups.len()
-    let hint = "showing index for $total matches across $n_groups groups; narrow by prefix/type (e.g. blood map \"pkg.Type.*\") or use blood show <sym>\n"
+    let hint = "showing index for $total matches across $n_groups groups; narrow by prefix/type (e.g. luceX map \"pkg.Type.*\") or use luceX show <sym>\n"
     let out = ""
     let shown: u64 = 0
     for i in 0..n_groups {
@@ -1104,7 +1104,7 @@ priv fn defs_render_index_json(matches: Vec<DefMatch>) -> blood.diag.Rendered {
     let all_groups = defs_index_groups(matches)
     let total = matches.len()
     let n_groups = all_groups.len()
-    let hint = "showing index for $total matches across $n_groups groups; narrow by prefix/type or use blood show <sym>"
+    let hint = "showing index for $total matches across $n_groups groups; narrow by prefix/type or use luceX show <sym>"
     let kept: Vec<DefIndexGroup> = []
     let approx: u64 = hint.len() + 120u64
     for i in 0..n_groups {

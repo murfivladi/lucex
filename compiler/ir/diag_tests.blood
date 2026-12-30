@@ -47,7 +47,7 @@ test "non_exhaustive_catch_message names the error or falls back, and leading-Nu
 
 test "the dot call hint points to the signature lookup command" {
     let d = Diag { code: .DotCall, site: .Whole, args: [] }
-    assert diag_fix(d).contains("blood map --sig")
+    assert diag_fix(d).contains("luceX map --sig")
 }
 
 test "a reserved method name keeps its advice when the name is attached" {
@@ -226,13 +226,13 @@ test "service_refusal_message names the service whose layer charged a refused la
 /// A code's bare rule: no site evidence, so `diag_fix` prints the static sentence.
 priv fn bare_fix(c: Code) -> str { diag_fix(Diag { code: c, site: Site.Whole, args: [] }) }
 
-test "diag_fix teaches the live syntax: provide { S = L }, layer L: S, blood check, index widening, Arena block" {
+test "diag_fix teaches the live syntax: provide { S = L }, layer L: S, luceX check, index widening, Arena block" {
     let lsm = bare_fix(Code.LayerServiceMismatch)
     assert lsm.contains("`provide { S = L }`") && lsm.contains("`layer L: S`") && !lsm.contains("S: L") && !lsm.contains("impl S for L")
     let amb = bare_fix(Code.AmbiguousProvider)
     assert amb.contains("`provide { S = L }`") && !amb.contains("S: L")
     let hole = bare_fix(Code.TypedHole)
-    assert hole.contains("`blood check FILE`") && !hole.contains("blood hole")
+    assert hole.contains("`luceX check FILE`") && !hole.contains("blood hole")
     let idx = bare_fix(Code.InvalidIndexType)
     assert idx.contains("`u8`, `u16` and `u32` widen") && !idx.contains("must be `u64`")
     let ext = bare_fix(Code.ExternSignature)

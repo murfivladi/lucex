@@ -98,7 +98,7 @@ test "a std-store this compiler cannot read is refused by name on every verb, fr
             ("$dir/std-corrupt", "cannot be read by this compiler (the K2 sysroot manifest does not authenticate at byte 0:"),
             ("$dir/std-oversized", "cannot be read by this compiler (the K2 sysroot manifest exceeds its bound at byte 0:"),
         ]
-        let rebuild = "`blood build --std-store DIR` into an empty DIR, then replace"
+        let rebuild = "`luceX build --std-store DIR` into an empty DIR, then replace"
         let verbs: Vec<Vec<str>> = [["check"], ["map"], ["show", "app.one"]]
         for loaded in [false, true] {
             if loaded {

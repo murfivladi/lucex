@@ -809,7 +809,7 @@ priv fn query_derive_hint(target_name: str, expand_only: bool) -> str {
     if expand_only {
         "from `@derive` on `$target_name`"
     } else {
-        "run `blood show --expanded $target_name` to inspect the expanded definition"
+        "run `luceX show --expanded $target_name` to inspect the expanded definition"
     }
 }
 

@@ -5,7 +5,7 @@
 namespace blood.drive;
 
 const FROZEN_DRIFT_MESSAGE: str = "--read-only-store checkout differs from the accepted head"
-const FROZEN_MISSING_HEAD_MESSAGE: str = "--read-only-store needs an accepted head; run `blood check` first"
+const FROZEN_MISSING_HEAD_MESSAGE: str = "--read-only-store needs an accepted head; run `luceX check` first"
 
 /// Whether `admit_open_store` requires a pre-existing `HEAD` when opening writable.
 /// Frozen opens always require `HEAD` regardless of this choice.
@@ -16,9 +16,9 @@ enum StoreHeadMode {
 }
 
 priv const STALE_BACKING_MESSAGE: str =
-    "this store is pinned to another or unavailable std-store; run `blood check` to refresh it"
+    "this store is pinned to another or unavailable std-store; run `luceX check` to refresh it"
 priv const STALE_BUILD_BACKING_MESSAGE: str =
-    "this build store is pinned to another or unavailable std-store; rerun `blood build` with BLOOD_VERIFY and BLOOD_STD_SNAPSHOT unset to refresh it"
+    "this build store is pinned to another or unavailable std-store; rerun `luceX build` with BLOOD_VERIFY and BLOOD_STD_SNAPSHOT unset to refresh it"
 
 /// Reason a K2 store could not be opened for admission.
 enum AdmitOpenError {

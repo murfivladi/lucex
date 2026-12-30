@@ -508,7 +508,7 @@ pub fn unused_let() -> u64 { run_u(|u| { 1u64 }) }
     }
 }
 
-test "blood lint resolves a package name whose directory differs and rejects a missing package" {
+test "luceX lint resolves a package name whose directory differs and rejects a missing package" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let quiet = lc_quiet()
         defer { lc_restore(quiet) }

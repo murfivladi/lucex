@@ -297,11 +297,11 @@ priv fn toolchain_display_path(path: str) -> str {
 /// `BLOOD_TOOLCHAIN=local` to that single invocation (restoring any prior value in PowerShell) so
 /// dispatch bypasses missing or below-floor pins without leaking into later commands.
 priv fn toolchain_guide_cmd_for(os: std.os.Os, needs_local: bool) -> str {
-    if !needs_local { return "blood guide upgrading" }
+    if !needs_local { return "luceX guide upgrading" }
     if os is .Windows {
-        return "& { $$prev = $$env:$TOOLCHAIN_ENV; try { $$env:$TOOLCHAIN_ENV = 'local'; blood guide upgrading } finally { if ($$null -eq $$prev) { Remove-Item Env:$TOOLCHAIN_ENV -ErrorAction SilentlyContinue } else { $$env:$TOOLCHAIN_ENV = $$prev } } }"
+        return "& { $$prev = $$env:$TOOLCHAIN_ENV; try { $$env:$TOOLCHAIN_ENV = 'local'; luceX guide upgrading } finally { if ($$null -eq $$prev) { Remove-Item Env:$TOOLCHAIN_ENV -ErrorAction SilentlyContinue } else { $$env:$TOOLCHAIN_ENV = $$prev } } }"
     }
-    "$TOOLCHAIN_ENV=local blood guide upgrading"
+    "$TOOLCHAIN_ENV=local luceX guide upgrading"
 }
 
 /// Actionable `blood rewrite --to` command for upgrading `from_ver` to `target` on `os` (using
@@ -364,7 +364,7 @@ priv fn toolchain_missing_message_for(
         .Prompt => "$TOOLCHAIN_AUTO_ENV=1 or $TOOLCHAIN_ENV=local"
         .Deny | .Auto => "$TOOLCHAIN_ENV=local"
     }
-    let head = "toolchain $version is not installed; run `blood toolchain install $version`"
+    let head = "toolchain $version is not installed; run `luceX toolchain install $version`"
     "$head (or set $override_hint)$upgrade"
 }
 
@@ -389,7 +389,7 @@ priv fn toolchain_lsp_missing_notice_for(
         let cmd = tc_win_install_command(version)
         return "$head (install it with `$cmd`)"
     }
-    "$head (run `blood toolchain install $version` to install it)"
+    "$head (run `luceX toolchain install $version` to install it)"
 }
 
 @derive(Copy)

@@ -137,10 +137,10 @@ test "migration hints step sequentially, handle cycles, origins, notes, and form
     // On compiler 0.0.24: suggest `--to 0.0.24`, omit `--to` for prerelease 0.0.24-rc.2 and future 0.0.25.
     apply_migration_hints(mut faults, t_rev, "0.0.24", .DirFd)
     let both_msg = ht_word(faults[0].diags[0], 1)
-    assert both_msg.starts_with("p.Both is not bound; renamed to p.Next in 0.0.24 (run `blood rewrite --to 0.0.24`); fields moved")
+    assert both_msg.starts_with("p.Both is not bound; renamed to p.Next in 0.0.24 (run `luceX rewrite --to 0.0.24`); fields moved")
     assert !both_msg.contains("\n") && !blood.resolve.unbound_means_local(faults[0].diags[0])
     assert ht_word(faults[1].diags[0], 1) == "p.Pre is not bound; renamed to p.PreNew in 0.0.24-rc.2"
-    assert ht_word(faults[2].diags[0], 1) == "unknown layer `p.A` in `provide`; renamed to p.C in 0.0.24 (run `blood rewrite --to 0.0.24`)"
+    assert ht_word(faults[2].diags[0], 1) == "unknown layer `p.A` in `provide`; renamed to p.C in 0.0.24 (run `luceX rewrite --to 0.0.24`)"
     assert ht_word(faults[3].diags[0], 1) == "p.Gone is not bound; in 0.0.24: removed; use p.Fresh"
     assert ht_word(faults[4].diags[0], 1) == "std.testing.old_fn is not bound; renamed to std.test.r#mut in 0.0.24-rc.2"
     assert ht_word(faults[5].diags[0], 1) == bare_local && blood.resolve.unbound_means_local(faults[5].diags[0])
@@ -149,7 +149,7 @@ test "migration hints step sequentially, handle cycles, origins, notes, and form
     let future: Vec<blood.ingest.LocatedFault> = [ht_fault("a.blood", ht_diag([.Word { text: "p.A" }])), ht_fault("a.blood", ht_diag([.Word { text: "p.Both" }]))]
     apply_migration_hints(mut future, table, "0.0.24", .DirFd)
     assert ht_word(future[0].diags[0], 1) == "p.A is not bound; renamed to p.B in 0.0.25"
-    assert ht_word(future[1].diags[0], 1) == "p.Both is not bound; renamed to p.Next in 0.0.24 (run `blood rewrite --to 0.0.24`); in 0.0.25: also deprecated"
+    assert ht_word(future[1].diags[0], 1) == "p.Both is not bound; renamed to p.Next in 0.0.24 (run `luceX rewrite --to 0.0.24`); in 0.0.25: also deprecated"
     // `.FsFallback` (Windows/Wasm) keeps rename and note text but omits `blood rewrite --to`.
     let fb: Vec<blood.ingest.LocatedFault> = [ht_fault("a.blood", ht_diag([.Word { text: "p.Both" }]))]
     apply_migration_hints(mut fb, table, "0.0.24", .FsFallback)
@@ -212,7 +212,7 @@ test "migration hint loader keeps newest ascending window, gates on system disk 
         assert skip_out is .Rejected(sr) && sr[1].diags[0].args.len() == 1
         let sys_out = enrich_migration_hints_with(sdisk, .Rejected(raw), .Some(dir_path.clone()), "0.0.24")
         let .Rejected(er) = sys_out else { assert false; return }
-        assert ht_word(er[0].diags[0], 1) == "p.Old is not bound; renamed to p.New in 0.0.24 (run `blood rewrite --to 0.0.24`)"
+        assert ht_word(er[0].diags[0], 1) == "p.Old is not bound; renamed to p.New in 0.0.24 (run `luceX rewrite --to 0.0.24`)"
         // Invalid `to` in the newest file stops cleanly rather than returning stale `p.New`.
         b2b_put(dir_path, "to-0.0.25.blood", "Migration { to: \"0.0.99\", rules: [] }\n")
         assert load_migration_hints(.Some(dir_path.clone()), .None).by_key.len() == 0
@@ -263,22 +263,22 @@ test "migration hint loader keeps newest ascending window, gates on system disk 
             ("log.otlp.Queue.cap", "otel.http.Queue.capacity", ["q.capacity()"]),
             ("binfmt.SpanCursor", "std.bytes.Reader", [".offset -> .pos", ".at_end -> .is_empty", "Option<()>", "binfmt.span(r.view_of(), at, len)", "binfmt.read_cstr(mut r, max)"]),
             ("binfmt.SpanCursor.new", "std.bytes.Reader.new", [".offset -> .pos", "Option<()>", "binfmt.span(r.view_of(), at, len)", "binfmt.read_cstr(mut r, max)"]),
-            ("http.DuplexFlush", "tls.io.Flush", ["caps: [.Fs, .Net]", "Grant for tls.io", "blood pkg lock"]),
-            ("grpc.ContentType", "http.h2.GrpcContentType", ["caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]", "Grant for http", "blood pkg lock"]),
-            ("grpc.ContentType.is_grpc", "http.h2.GrpcContentType.is_grpc", ["caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]", "Grant for http", "blood pkg lock"]),
-            ("ui.app.Size", "ui.Size", ["allow_ffi: true", "blood_ui_live_relayout_cb", "Grant for ui", "blood pkg lock"]),
-            ("ui.app.Size.new", "ui.Size.new", ["allow_ffi: true", "blood_ui_live_relayout_cb", "Grant for ui", "blood pkg lock"]),
-            ("ui.kit.Odometer.new", "motion.Odometer.new", ["Option<motion.Odometer>", "blood pkg add motion", "blood pkg lock"]),
-            ("ui.kit.Wheel", "motion.Odometer.Wheel", ["Wheel.brake", "Wheel.roll", "Wheel.tick", "blood pkg add motion"]),
-            ("ui.kit.Wheel.faces", "motion.Odometer.Wheel.faces", ["blood pkg add motion", "blood pkg lock"]),
-            ("ui.kit.Faces", "motion.Odometer.Faces", ["blood pkg add motion", "blood pkg lock"]),
-            ("tui.TextAlign", "ui.tokens.TextAlign", ["blood pkg add ui.tokens", "blood pkg lock"]),
-            ("ui.terminal.Srgb", "vt.Rgb", ["blood pkg add vt", "blood pkg lock"]),
-            ("tui.Color", "ui.tokens.PackedColor", ["to_term", "0..=15", "blood pkg add ui.tokens"]),
-            ("tui.Color.rgb", "ui.tokens.PackedColor.rgb", ["blood pkg add ui.tokens", "blood pkg lock"]),
-            ("tui.Color.ansi", "ui.tokens.PackedColor.ansi", ["0..=15", "blood pkg add ui.tokens"]),
-            ("vt.PackedColor", "ui.tokens.PackedColor", ["vt.Color.from_packed(c)", ">= 4", "blood pkg add ui.tokens"]),
-            ("vt.PackedColor.indexed", "ui.tokens.PackedColor.indexed", ["blood pkg add ui.tokens", "blood pkg lock"]),
+            ("http.DuplexFlush", "tls.io.Flush", ["caps: [.Fs, .Net]", "Grant for tls.io", "luceX pkg lock"]),
+            ("grpc.ContentType", "http.h2.GrpcContentType", ["caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]", "Grant for http", "luceX pkg lock"]),
+            ("grpc.ContentType.is_grpc", "http.h2.GrpcContentType.is_grpc", ["caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]", "Grant for http", "luceX pkg lock"]),
+            ("ui.app.Size", "ui.Size", ["allow_ffi: true", "blood_ui_live_relayout_cb", "Grant for ui", "luceX pkg lock"]),
+            ("ui.app.Size.new", "ui.Size.new", ["allow_ffi: true", "blood_ui_live_relayout_cb", "Grant for ui", "luceX pkg lock"]),
+            ("ui.kit.Odometer.new", "motion.Odometer.new", ["Option<motion.Odometer>", "luceX pkg add motion", "luceX pkg lock"]),
+            ("ui.kit.Wheel", "motion.Odometer.Wheel", ["Wheel.brake", "Wheel.roll", "Wheel.tick", "luceX pkg add motion"]),
+            ("ui.kit.Wheel.faces", "motion.Odometer.Wheel.faces", ["luceX pkg add motion", "luceX pkg lock"]),
+            ("ui.kit.Faces", "motion.Odometer.Faces", ["luceX pkg add motion", "luceX pkg lock"]),
+            ("tui.TextAlign", "ui.tokens.TextAlign", ["luceX pkg add ui.tokens", "luceX pkg lock"]),
+            ("ui.terminal.Srgb", "vt.Rgb", ["luceX pkg add vt", "luceX pkg lock"]),
+            ("tui.Color", "ui.tokens.PackedColor", ["to_term", "0..=15", "luceX pkg add ui.tokens"]),
+            ("tui.Color.rgb", "ui.tokens.PackedColor.rgb", ["luceX pkg add ui.tokens", "luceX pkg lock"]),
+            ("tui.Color.ansi", "ui.tokens.PackedColor.ansi", ["0..=15", "luceX pkg add ui.tokens"]),
+            ("vt.PackedColor", "ui.tokens.PackedColor", ["vt.Color.from_packed(c)", ">= 4", "luceX pkg add ui.tokens"]),
+            ("vt.PackedColor.indexed", "ui.tokens.PackedColor.indexed", ["luceX pkg add ui.tokens", "luceX pkg lock"]),
             ("walk.RawWalk", "walk.Walk", ["rw.next_raw()", "Stat.dev", "DirFd"]),
             ("walk.RawWalk.new", "walk.Walk.new", ["move opts: walk.Options", "rw.next_raw()"]),
             ("walk.RawOptions", "walk.Options", ["Vec<std.path.OsPath>", "OsPath.from_bytes", "from_owned_bytes"]),
@@ -319,10 +319,10 @@ test "migration hint loader keeps newest ascending window, gates on system disk 
             ("ui.kit.Brake", ["motion.Odometer.is_moving()"]),
             ("proto.gen.RawFile", ["has_syntax", "Option<str>"]),
             ("proto.gen.parse_proto", ["RawParse.raw", "Option<str>"]),
-            ("proto.gen.generate_all_grpc", ["proto.MethodDesc", "blood pkg add proto"]),
-            ("proto.gen.generate_selected_grpc", ["proto.MethodDesc", "blood pkg add proto"]),
-            ("tui.Color.to_term", ["Grant for terminal", "blood pkg add terminal --caps Env --allow-ffi", "blood pkg lock"]),
-            ("ui.terminal.Theme.resolve_indexed", ["vt.default_palette_rgb", "blood pkg add vt"]),
+            ("proto.gen.generate_all_grpc", ["proto.MethodDesc", "luceX pkg add proto"]),
+            ("proto.gen.generate_selected_grpc", ["proto.MethodDesc", "luceX pkg add proto"]),
+            ("tui.Color.to_term", ["Grant for terminal", "luceX pkg add terminal --caps Env --allow-ffi", "luceX pkg lock"]),
+            ("ui.terminal.Theme.resolve_indexed", ["vt.default_palette_rgb", "luceX pkg add vt"]),
             ("terminal.pack_color", ["ui.tokens.COLOR_TAG_PALETTE (2)", "Color.Palette { idx }"]),
             ("pg.Conn.check_idle", ["std.sys.Poll", "max_pipeline_rx_bytes = 0", "65536"]),
             ("log.internal.IdGen", ["log.SpanTracker.IdGenerator"]),
@@ -517,20 +517,20 @@ test "migration hints match longest dotted prefix for field and member accesses"
         ht_fault("a.blood", ht_diag([.Word { text: "ui.motion.SETTLE.enter" }, .Word { text: dot_field_local }, .Num { n: 1 }])),
     ]
     apply_migration_hints(mut faults, table, "0.0.24", .DirFd)
-    assert ht_word(faults[0].diags[0], 1) == "ui.motion.SETTLE.enter is not bound; ui.motion.SETTLE was renamed to motion.SETTLE in 0.0.24 (run `blood rewrite --to 0.0.24`)"
+    assert ht_word(faults[0].diags[0], 1) == "ui.motion.SETTLE.enter is not bound; ui.motion.SETTLE was renamed to motion.SETTLE in 0.0.24 (run `luceX rewrite --to 0.0.24`)"
     assert blood.resolve.UnboundHint.parse(faults[0].diags[0]) is .None
-    assert ht_word(faults[1].diags[0], 1) == "ui.motion.SETTLE.enter.duration is not bound; ui.motion.SETTLE was renamed to motion.SETTLE in 0.0.24 (run `blood rewrite --to 0.0.24`)"
+    assert ht_word(faults[1].diags[0], 1) == "ui.motion.SETTLE.enter.duration is not bound; ui.motion.SETTLE was renamed to motion.SETTLE in 0.0.24 (run `luceX rewrite --to 0.0.24`)"
     assert ht_word(faults[2].diags[0], 1) == "otel.TraceId.invalid is not bound; in 0.0.24: use Option.None"
-    assert ht_word(faults[3].diags[0], 1) == "otel.TraceId.hi is not bound; otel.TraceId was renamed to std.log.TraceId in 0.0.24 (run `blood rewrite --to 0.0.24`); use .hi() and .lo()"
+    assert ht_word(faults[3].diags[0], 1) == "otel.TraceId.hi is not bound; otel.TraceId was renamed to std.log.TraceId in 0.0.24 (run `luceX rewrite --to 0.0.24`); use .hi() and .lo()"
     assert ht_word(faults[4].diags[0], 1) == "http.Pool.extra is not bound; http.Pool in 0.0.24: removed; use http.Client"
-    assert ht_word(faults[5].diags[0], 1) == "std.test.OLD_CFG.limit is not bound; std.test.OLD_CFG was renamed to std.test.NEW_CFG in 0.0.24 (run `blood rewrite --to 0.0.24`)"
+    assert ht_word(faults[5].diags[0], 1) == "std.test.OLD_CFG.limit is not bound; std.test.OLD_CFG was renamed to std.test.NEW_CFG in 0.0.24 (run `luceX rewrite --to 0.0.24`)"
     // `.Layer` diagnostics keep exact-match-only semantics (owner already resolved).
     assert ht_word(faults[6].diags[0], 1) == layer_note_near
     assert blood.resolve.UnboundHint.parse(faults[6].diags[0]) is .Some(hl) && hl.kind is .Layer && hl.suggestions == ["http.Pool.Live"]
     assert ht_word(faults[7].diags[0], 1) == layer_rename_bare
     assert ht_word(faults[8].diags[0], 1) == bare_field_local && blood.resolve.unbound_means_local(faults[8].diags[0])
-    assert ht_word(faults[9].diags[0], 1) == "bare.width is not bound; bare was renamed to bare_new in 0.0.24 (run `blood rewrite --to 0.0.24`)"
-    assert ht_word(faults[10].diags[0], 1) == "ui.motion.SETTLE.enter is not bound; ui.motion.SETTLE was renamed to motion.SETTLE in 0.0.24 (run `blood rewrite --to 0.0.24`)"
+    assert ht_word(faults[9].diags[0], 1) == "bare.width is not bound; bare was renamed to bare_new in 0.0.24 (run `luceX rewrite --to 0.0.24`)"
+    assert ht_word(faults[10].diags[0], 1) == "ui.motion.SETTLE.enter is not bound; ui.motion.SETTLE was renamed to motion.SETTLE in 0.0.24 (run `luceX rewrite --to 0.0.24`)"
 }
 
 test "migration hints enrich rewrite staging failures and live ui.motion.SNAP.enter" {
@@ -579,7 +579,7 @@ test "migration hints enrich rewrite staging failures and live ui.motion.SNAP.en
             assert c_err.text.contains(want_spring)
             assert c_err.text.contains(want_snap)
             assert c_err.text.contains(want_srgb)
-            assert c_err.text.contains("(run `blood rewrite --to 0.0.24`)")
+            assert c_err.text.contains("(run `luceX rewrite --to 0.0.24`)")
         }
 
         let lib = QueryStd {}
@@ -591,7 +591,7 @@ test "migration hints enrich rewrite staging failures and live ui.motion.SNAP.en
         let .Ok(d_ign) = discover_rewrite_program(mut disk, ws) else { assert false; return }
         let .Err(e_ign) = build_rewrite_plan_with_std(mut disk, ws, move d_ign, lib, "m", m24, .None, filters.view_of(), .Compact, .Ignore, hints_dir, "0.0.26") else { assert false; return }
         assert e_ign.text.contains(want_spring) && e_ign.text.contains(want_snap) && e_ign.text.contains(want_srgb)
-        assert e_ign.text.contains("(run `blood rewrite --to 0.0.24`)")
+        assert e_ign.text.contains("(run `luceX rewrite --to 0.0.24`)")
 
         // (2) `.OverlayExternal` with empty `retired` (both `pkg/motion` and `pkg/color` absent).
         let rename_only = blood.rewrite.Migration.parse("""
@@ -607,7 +607,7 @@ test "migration hints enrich rewrite staging failures and live ui.motion.SNAP.en
         let .Ok(d_empty) = discover_rewrite_program(mut disk, ws) else { assert false; return }
         let .Err(e_empty) = build_rewrite_plan_with_std(mut disk, ws, move d_empty, lib, "0.0.23 -> 0.0.24", rename_only, .None, filters.view_of(), .Compact, pol, hints_dir, "0.0.26") else { assert false; return }
         assert e_empty.text.contains(want_spring) && e_empty.text.contains(want_snap) && e_empty.text.contains(want_srgb)
-        assert !e_empty.text.contains("blood rewrite --to")
+        assert !e_empty.text.contains("luceX rewrite --to")
 
         // (3) `.OverlayExternal` retry failure (`pkg/color` present, `pkg/motion` still absent):
         // `ui.srgb_u8_to_linear` overlays cleanly while remaining `ui.motion.*` faults keep hints.
@@ -617,7 +617,7 @@ test "migration hints enrich rewrite staging failures and live ui.motion.SNAP.en
         let .Ok(d_part) = discover_rewrite_program(mut disk, ws) else { assert false; return }
         let .Err(e_part) = build_rewrite_plan_with_std(mut disk, ws, move d_part, lib, "0.0.23 -> 0.0.24", m24, .None, filters.view_of(), .Compact, pol, hints_dir, "0.0.26") else { assert false; return }
         assert e_part.text.contains(want_spring) && e_part.text.contains(want_snap)
-        assert !e_part.text.contains("blood rewrite --to")
+        assert !e_part.text.contains("luceX rewrite --to")
         assert !e_part.text.contains("ui.srgb_u8_to_linear") && !e_part.text.contains("tools/t.blood")
 
         // (4) With both `pkg/motion` and `pkg/color` present, `to-0.0.24.blood` with `--in src`

@@ -126,7 +126,7 @@ priv fn return_session_on_fault(
 /// Logs a backend failure to stderr and returns a matching `window/showMessage` error reply.
 priv fn lsp_fail_reply(msg: str) -> blood.lsp.LspReply needs { std.os.Libc } {
     lsp_log(msg)
-    .ShowMessage { kind: .Error, message: "blood lsp: $msg" }
+    .ShowMessage { kind: .Error, message: "luceX lsp: $msg" }
 }
 
 /// Outcome of a single `lsp_refresh` attempt.
@@ -1299,11 +1299,11 @@ priv fn lsp_run_stdio(move cfg: LspBackendConfig) -> u8 {
             blood.lsp.run_stdio(mut srv, |move action| lsp_backend_handle(mut be, move action))?
         } catch {
             blood.lsp.FrameError { kind, message } => {
-                std.sys.Stdio.eprintln("blood lsp: frame error ($kind): $message")
+                std.sys.Stdio.eprintln("luceX lsp: frame error ($kind): $message")
                 1u8
             }
             std.sys.IoError { kind, path } => {
-                std.sys.Stdio.eprintln("blood lsp: io error ($kind) at $path")
+                std.sys.Stdio.eprintln("luceX lsp: io error ($kind) at $path")
                 1u8
             }
         }

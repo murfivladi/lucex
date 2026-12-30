@@ -149,7 +149,7 @@ priv fn build_toolchain_doc(text: str, outcome: CommandOutcome) -> blood.diag.Hu
             title: "toolchain",
             badge: "0 installed",
             sections: [.Lines { lines: ["no toolchains installed"] }],
-            footer_left: "blood toolchain install <ver>",
+            footer_left: "luceX toolchain install <ver>",
         }
     }
     let (head, tail): (str, Vec<str>) = match (try std.text.split_once(trimmed, "\n")).ok() {
@@ -283,10 +283,10 @@ priv fn build_update_doc(text: str, code: u8, outcome: CommandOutcome) -> blood.
     }
     let first = raw_lines[0].trim()
     if first.ends_with(" is up to date") {
-        let extra = (try std.text.strip_prefix(first, "blood ")).ok() ?? first
+        let extra = (try std.text.strip_prefix(first, "luceX ")).ok() ?? first
         return .Clean { verb: "current", subject: "blood", extra }
     }
-    if first.contains(" -> ") && (try std.text.strip_prefix(first, "blood ")).ok() is .Some(transition) {
+    if first.contains(" -> ") && (try std.text.strip_prefix(first, "luceX ")).ok() is .Some(transition) {
         let rest: Vec<str> = [raw_lines[i].clone() for i in 1..raw_lines.len()]
         let manual = for ln in rest { if ln.starts_with("Run in PowerShell 7") { break true } } else { false }
         let (badge, tone): (str, blood.diag.ReportTone) = if code == 1 {

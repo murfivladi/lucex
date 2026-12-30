@@ -655,7 +655,7 @@ test "native run_tests_batch rings all 8 seeds, preserves Single 1-arg ABI, and 
                 && fail_obs.seed == .Some(bad_s)
                 && fail_obs.detail.contains("division_by_zero")
                 && fail_obs.original == want_tok
-                && fail_obs.rerun.contains("blood test --replay ${sim_shell_arg(want_tok)}")
+                && fail_obs.rerun.contains("luceX test --replay ${sim_shell_arg(want_tok)}")
         }
         std.os.unlink_quiet("${dir}/fail_seed")
 
@@ -1499,34 +1499,34 @@ test "format_timeout_rerun_flag, scoped and env double safely without overflow o
     assert next_timeout_secs(max_secs * 1000u64) == max_secs
     assert next_timeout_secs(std.u64.MAX) == max_secs
 
-    assert format_timeout_rerun_flag("blood test a", "", 0u64) == "blood test a --timeout 1"
-    assert format_timeout_rerun_flag("blood test a", "", 1u64) == "blood test a --timeout 1"
-    assert format_timeout_rerun_flag("blood test a", "", 500u64) == "blood test a --timeout 1"
-    assert format_timeout_rerun_flag("blood test a", "", 1000u64) == "blood test a --timeout 2"
-    assert format_timeout_rerun_flag("blood test a", "", 1200u64) == "blood test a --timeout 3"
-    assert format_timeout_rerun_flag("blood test a", "", 1500u64) == "blood test a --timeout 3"
-    assert format_timeout_rerun_flag("blood test a", "", 30000u64) == "blood test a --timeout 60"
-    assert format_timeout_rerun_flag("blood test a", "", 60000u64) == "blood test a --timeout 120"
-    assert format_timeout_rerun_flag("blood test a", "", max_secs * 1000u64) == "blood test a --timeout $max_secs"
-    assert format_timeout_rerun_flag("blood test a", "", std.u64.MAX) == "blood test a --timeout $max_secs"
-    assert format_timeout_rerun_flag("blood test a", "a", 0u64) == "blood test a --timeout='a=1'"
-    assert format_timeout_rerun_flag("blood test a", "a", 1000u64) == "blood test a --timeout='a=2'"
-    assert format_timeout_rerun_flag("blood test a", "-", 1000u64) == "blood test a --timeout='-=2'"
-    assert format_timeout_rerun_flag("blood test a", "app.a=b", 1200u64) == "blood test a --timeout='app.a=b=3'"
-    assert format_timeout_rerun_flag("blood test a", "app.with space", 30000u64) == "blood test a --timeout='app.with space=60'"
-    assert format_timeout_rerun_flag("blood test a", "a", std.u64.MAX) == "blood test a --timeout='a=$max_secs'"
+    assert format_timeout_rerun_flag("luceX test a", "", 0u64) == "luceX test a --timeout 1"
+    assert format_timeout_rerun_flag("luceX test a", "", 1u64) == "luceX test a --timeout 1"
+    assert format_timeout_rerun_flag("luceX test a", "", 500u64) == "luceX test a --timeout 1"
+    assert format_timeout_rerun_flag("luceX test a", "", 1000u64) == "luceX test a --timeout 2"
+    assert format_timeout_rerun_flag("luceX test a", "", 1200u64) == "luceX test a --timeout 3"
+    assert format_timeout_rerun_flag("luceX test a", "", 1500u64) == "luceX test a --timeout 3"
+    assert format_timeout_rerun_flag("luceX test a", "", 30000u64) == "luceX test a --timeout 60"
+    assert format_timeout_rerun_flag("luceX test a", "", 60000u64) == "luceX test a --timeout 120"
+    assert format_timeout_rerun_flag("luceX test a", "", max_secs * 1000u64) == "luceX test a --timeout $max_secs"
+    assert format_timeout_rerun_flag("luceX test a", "", std.u64.MAX) == "luceX test a --timeout $max_secs"
+    assert format_timeout_rerun_flag("luceX test a", "a", 0u64) == "luceX test a --timeout='a=1'"
+    assert format_timeout_rerun_flag("luceX test a", "a", 1000u64) == "luceX test a --timeout='a=2'"
+    assert format_timeout_rerun_flag("luceX test a", "-", 1000u64) == "luceX test a --timeout='-=2'"
+    assert format_timeout_rerun_flag("luceX test a", "app.a=b", 1200u64) == "luceX test a --timeout='app.a=b=3'"
+    assert format_timeout_rerun_flag("luceX test a", "app.with space", 30000u64) == "luceX test a --timeout='app.with space=60'"
+    assert format_timeout_rerun_flag("luceX test a", "a", std.u64.MAX) == "luceX test a --timeout='a=$max_secs'"
 
-    assert format_timeout_rerun_scoped("blood test a --seeds 0:1", "a", 1000u64) == "blood test a --seeds 0:1 --timeout='a=2'"
-    assert format_timeout_rerun_scoped("blood test a --seeds 0:1", "", 1000u64) == "BLOOD_TEST_TIMEOUT_MS=2000 blood test a --seeds 0:1"
-    assert format_timeout_rerun_scoped("blood test a --trace", "app.a=b", 30000u64) == "blood test a --trace --timeout='app.a=b=60'"
+    assert format_timeout_rerun_scoped("luceX test a --seeds 0:1", "a", 1000u64) == "luceX test a --seeds 0:1 --timeout='a=2'"
+    assert format_timeout_rerun_scoped("luceX test a --seeds 0:1", "", 1000u64) == "BLOOD_TEST_TIMEOUT_MS=2000 luceX test a --seeds 0:1"
+    assert format_timeout_rerun_scoped("luceX test a --trace", "app.a=b", 30000u64) == "luceX test a --trace --timeout='app.a=b=60'"
 
     let half = std.u64.MAX / 2u64
-    assert format_timeout_rerun_env("blood test a", 0u64) == "BLOOD_TEST_TIMEOUT_MS=1 blood test a"
-    assert format_timeout_rerun_env("blood test a", 1u64) == "BLOOD_TEST_TIMEOUT_MS=2 blood test a"
-    assert format_timeout_rerun_env("blood test a", 30000u64) == "BLOOD_TEST_TIMEOUT_MS=60000 blood test a"
-    assert format_timeout_rerun_env("blood test a", half) == "BLOOD_TEST_TIMEOUT_MS=${half * 2u64} blood test a"
-    assert format_timeout_rerun_env("blood test a", half + 1u64) == "BLOOD_TEST_TIMEOUT_MS=${std.u64.MAX} blood test a"
-    assert format_timeout_rerun_env("blood test a", std.u64.MAX) == "BLOOD_TEST_TIMEOUT_MS=${std.u64.MAX} blood test a"
+    assert format_timeout_rerun_env("luceX test a", 0u64) == "BLOOD_TEST_TIMEOUT_MS=1 luceX test a"
+    assert format_timeout_rerun_env("luceX test a", 1u64) == "BLOOD_TEST_TIMEOUT_MS=2 luceX test a"
+    assert format_timeout_rerun_env("luceX test a", 30000u64) == "BLOOD_TEST_TIMEOUT_MS=60000 luceX test a"
+    assert format_timeout_rerun_env("luceX test a", half) == "BLOOD_TEST_TIMEOUT_MS=${half * 2u64} luceX test a"
+    assert format_timeout_rerun_env("luceX test a", half + 1u64) == "BLOOD_TEST_TIMEOUT_MS=${std.u64.MAX} luceX test a"
+    assert format_timeout_rerun_env("luceX test a", std.u64.MAX) == "BLOOD_TEST_TIMEOUT_MS=${std.u64.MAX} luceX test a"
 }
 
 test "dev_stats runner sidecar guards reject trailing-slash, dot-leaf, symlink, hardlink, and directory paths" {

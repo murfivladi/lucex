@@ -173,7 +173,7 @@ priv fn lsp_drop_refused_std(mut be: LspBackend) {
 }
 
 priv fn lsp_std_refused_msg(action: str, dir: str, fault: blood.drive_core.Corrupt) -> str {
-    "std-store $action at $dir: ${fault.what}; restart blood lsp after updating the toolchain"
+    "std-store $action at $dir: ${fault.what}; restart luceX lsp after updating the toolchain"
 }
 
 priv fn lsp_backend_close(mut be: LspBackend) needs { std.os.Libc } {
@@ -189,7 +189,7 @@ priv fn lsp_backend_close(mut be: LspBackend) needs { std.os.Libc } {
 }
 
 priv fn lsp_log(msg: str) needs { std.os.Libc } {
-    let _ = try std.os.eprint("blood lsp: $msg\n")
+    let _ = try std.os.eprint("luceX lsp: $msg\n")
 }
 
 priv fn lsp_normalize_abs(base: str, raw: str) -> str {
@@ -673,7 +673,7 @@ priv fn lsp_ensure_scratch_db(mut be: LspBackend) -> Result<str, str> needs { st
             be.scratch_db = .Some(dir.clone())
             .Ok(dir)
         }
-        .Err(_) => .Err("cannot create scratch store for blood lsp")
+        .Err(_) => .Err("cannot create scratch store for luceX lsp")
     }
 }
 
@@ -727,7 +727,7 @@ priv fn lsp_open_session(mut be: LspBackend) -> Result<(blood.store_v2.Session, 
         .Err(err) => return .Err(admit_open_error_text(err, scratch_store))
     }
     if (try std.os.mkdir_all(scratch)).is_err() {
-        return .Err("cannot create scratch directory for blood lsp")
+        return .Err("cannot create scratch directory for luceX lsp")
     }
     match qv2_open_writer(scratch_store, blood.query.K2_WRITER, be.cfg.branch, backing) {
         .Ok(owner) => {

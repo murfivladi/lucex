@@ -1183,15 +1183,15 @@ test "profile sample: caller histogram, --callers filtering, rendering, JSON sha
     }
     let def_txt = render_profile(def_rep, blood.diag.RenderFormat.Tty).text
     assert def_txt.contains("HOT FUNCTIONS")
-    assert def_txt.contains("next: blood profile app.main --callers app.other")
+    assert def_txt.contains("next: luceX profile app.main --callers app.other")
     // Verify shell quoting when top_fn contains angle brackets.
     let (sp_q, _) = prof_sample_aggregate(ProfSampleParsed { stacks: [ProfSampleStack { frames: [ProfSampleFrame { raw_sym: retain_sym.clone() }], count: 10u64 }], total_samples: 10u64, freq_hz: 999u64 }, "cycles:u", "perf", "none", no_syms.clone(), no_labels.clone(), "bench", "", false, 5u64, Option.None)
     let q_txt = render_profile(ProfileReport { schema: PROFILE_SCHEMA_V1, ok: true, exit_code: 0u8, target: psampt_target("release"), summary: Option.None, hot: [], findings: [], saved: Option.None, compare: Option.None, samples: Option.Some(sp_q) }, blood.diag.RenderFormat.Tty).text
-    assert q_txt.contains("next: blood profile app.main --callers 'retain<")
+    assert q_txt.contains("next: luceX profile app.main --callers 'retain<")
     // SIGPROF backend is self-time only; never suggest --callers (which would fail).
     let (sp_sig, _) = prof_sample_aggregate(ProfSampleParsed { stacks: [ProfSampleStack { frames: [ProfSampleFrame { raw_sym: "app.hot" }], count: 10u64 }], total_samples: 10u64, freq_hz: 10000u64 }, "sigprof", "libprof.so", "none", no_syms.clone(), no_labels.clone(), "bench", "", false, 5u64, Option.None)
     let sig_txt = render_profile(ProfileReport { schema: PROFILE_SCHEMA_V1, ok: true, exit_code: 0u8, target: psampt_target("release"), summary: Option.None, hot: [], findings: [], saved: Option.None, compare: Option.None, samples: Option.Some(sp_sig) }, blood.diag.RenderFormat.Tty).text
-    assert !sig_txt.contains("next: blood profile")
+    assert !sig_txt.contains("next: luceX profile")
 
     // 2. Substring filter matches retain_t_Sig (exact & raw_sym substring) and renders CALLERS table + additive JSON.
     let (sp_sub, _) = prof_sample_aggregate(parsed.clone(), "cycles:u", "perf", "llvm-symbolizer", no_syms.clone(), no_labels.clone(), "bench", "retain_t_Sig", true, 15u64, Option.None)
@@ -1206,7 +1206,7 @@ test "profile sample: caller histogram, --callers filtering, rendering, JSON sha
     assert sub_txt.contains("CALLERS of ") && !sub_txt.contains("HOT FUNCTIONS")
     assert sub_txt.contains("60.0%") && sub_txt.contains("app.hot (src/hot.blood:42)")
     assert sub_txt.contains("app.alpha (src/a.blood:3)") && sub_txt.contains("app.beta (src/b.blood:7)")
-    assert !sub_txt.contains("next: blood profile")
+    assert !sub_txt.contains("next: luceX profile")
     let sub_json = render_profile(sub_rep, blood.diag.RenderFormat.Json).text.trim()
     assert sub_json.contains("\"callers_filter\":\"retain_t_Sig\"") && sub_json.contains("\"callers\":[") && sub_json.contains("\"fn_name\":\"app.hot\"") && sub_json.contains("\"loc\":\"src/hot.blood:42\"") && sub_json.contains("\"count\":60") && sub_json.contains("\"pct\":60")
     let sp_dec = std.json.decode<ProfileSamples>(std.json.encode<ProfileSamples>(sp_sub.clone()))?
@@ -1349,7 +1349,7 @@ test "profile sample: --bin callers hint keeps --bin, quotes paths, and skips un
             samples: .Some(sp_ok.clone()),
         }
         let txt = render_profile(rep, blood.diag.RenderFormat.Tty).text
-        assert txt.contains("next: blood profile --bin $want_arg --callers demo_demo.main")
+        assert txt.contains("next: luceX profile --bin $want_arg --callers demo_demo.main")
     }
     for raw in ["???", "??", "[unknown]", "0x100001234"] {
         let (sp_unres, _) = prof_sample_aggregate(
@@ -1364,7 +1364,7 @@ test "profile sample: --bin callers hint keeps --bin, quotes paths, and skips un
         }
         let txt = render_profile(rep, blood.diag.RenderFormat.Tty).text
         assert txt.contains("HOT FUNCTIONS")
-        assert !txt.contains("next: blood profile")
+        assert !txt.contains("next: luceX profile")
     }
 }
 

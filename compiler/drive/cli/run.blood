@@ -1756,7 +1756,7 @@ priv fn run_workspace_resolve(
     opts: std.sys.SpawnOptions,
 ) -> blood.diag.Rendered needs { std.os.Libc } {
     if !disk.is_system() {
-        return cli_usage_refusal("`blood run` requires a real filesystem checkout; the in-memory legacy driver is removed", inv.format)
+        return cli_usage_refusal("`luceX run` requires a real filesystem checkout; the in-memory legacy driver is removed", inv.format)
     }
     let access: blood.host.CacheAccess = if inv.read_only_store { .ReadOnly } else { .ReadWrite }
     let opened_db = cli_resolve_invocation_db_leased(mut disk, inv, access, .Require, .EmitStderr, root_override)
@@ -1802,7 +1802,7 @@ priv fn run_workspace_resolve(
         return qv2_host_refused(HostRefusal { text: why }, inv.format, 1)
     }
     let Command.Build { entry: resolved_entry, target: res_target, dev: res_dev, symbols: res_symbols, kind: res_kind, state_type: res_state, emit_header: res_header, emit_ir: res_emit_ir, rt_prefix: res_rt_prefix, sanitizer: res_san, lto: res_lto, pgo: res_pgo, opt: res_opt, .. } = move resolved_cmd else {
-        return cli_usage_refusal("expected a build target for `blood run`", inv.format)
+        return cli_usage_refusal("expected a build target for `luceX run`", inv.format)
     }
     let key = run_workspace_cache_key(resolved_entry, mode, effective_target)
     let bin_leaf = "$key${run_exe_ext(effective_target)}"
@@ -1915,7 +1915,7 @@ priv fn run_script_with(
     opts: std.sys.SpawnOptions,
 ) -> blood.diag.Rendered needs { std.os.Libc } {
     if !disk.is_system() {
-        return cli_usage_refusal("`blood run` requires a real filesystem checkout; the in-memory legacy driver is removed", inv.format)
+        return cli_usage_refusal("`luceX run` requires a real filesystem checkout; the in-memory legacy driver is removed", inv.format)
     }
     let file_bytes = match move run_read_script_with_cap(script_path, RUN_SCRIPT_MAX_BYTES) {
         Result.Ok { value } => value
@@ -2050,7 +2050,7 @@ priv fn exec_run(
     }
     if blood.host.has_blood_source_ext(target_entry) {
         if !disk.is_system() {
-            return cli_usage_refusal("`blood run` requires a real filesystem checkout; the in-memory legacy driver is removed", inv.format)
+            return cli_usage_refusal("`luceX run` requires a real filesystem checkout; the in-memory legacy driver is removed", inv.format)
         }
         let access: blood.host.CacheAccess = if inv.read_only_store || run_script_cache_bypassed() { .ReadOnly } else { .ReadWrite }
         let cache_base = match run_script_cache_base(mut disk, target_entry, access, inv.format) {

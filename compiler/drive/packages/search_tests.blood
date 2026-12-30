@@ -65,7 +65,7 @@ test "pkg search runs offline without a workspace, ranks matches, and formats te
         let cron = exec_pkg_search("RETRY CRON", .Compact)
         assert cron.code == 0u8
         assert pkg_search_first_line(cron.text).starts_with("schedule  [Clock]  ")
-        assert cron.text.contains("(blood pkg add schedule)")
+        assert cron.text.contains("(luceX pkg add schedule)")
 
         let rl = exec_pkg_search("rate limit", .Compact)
         assert rl.code == 0u8
@@ -111,7 +111,7 @@ test "pkg search runs offline without a workspace, ranks matches, and formats te
         assert cfg.text.contains("\"name\":\"config\"")
         assert cfg.text.contains("\"caps\":[\"Env\",\"Fs\"]")
         assert cfg.text.contains("\"ffi\":\"none\"")
-        assert cfg.text.contains("\"add\":\"blood pkg add config\"")
+        assert cfg.text.contains("\"add\":\"luceX pkg add config\"")
         let cfg_txt = exec_pkg_search("dotenv", .Compact)
         assert cfg_txt.text.contains("config  [Env, Fs]  ")
 
@@ -124,7 +124,7 @@ test "pkg search runs offline without a workspace, ranks matches, and formats te
                 saw_own = true
                 let j = exec_pkg_search(e.name, .Json)
                 assert j.text.contains("\"ffi\":\"own\"")
-                assert j.text.contains("\"add\":\"blood pkg add ${e.name}\"")
+                assert j.text.contains("\"add\":\"luceX pkg add ${e.name}\"")
                 assert !j.text.contains("--allow-ffi")
                 assert exec_pkg_search(e.name, .Compact).text.contains("ffi]")
             }
@@ -141,7 +141,7 @@ test "pkg search runs offline without a workspace, ranks matches, and formats te
                 assert !j.text.contains("\"add\":")
                 let first = pkg_search_first_line(exec_pkg_search(e.name, .Compact).text)
                 assert first.contains("workspace-only)")
-                assert !first.contains("(blood pkg add ")
+                assert !first.contains("(luceX pkg add ")
             }
         }
         assert saw_own

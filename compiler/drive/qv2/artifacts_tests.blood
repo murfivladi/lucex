@@ -120,7 +120,7 @@ test "qv2 check explains an unlisted workspace package directory" {
         )?
 
         let want = "tools/x is not a member of this workspace; "
-        want.push("add it to `members` in workspace.blood, or run `blood check` inside tools/x")
+        want.push("add it to `members` in workspace.blood, or run `luceX check` inside tools/x")
         for arg in ["tools/x", "tools/x/"] {
             let res = tgt_run(tgt_inv(db, .Check { names: [arg.clone()] }), ws)?
             assert res.text == "error: $want\n"
@@ -148,7 +148,7 @@ test "qv2 check explains an unlisted workspace package directory" {
         for target in ["nested", "nested/sub"] {
             let nested = tgt_run(tgt_inv(db, .Check { names: [target.clone()] }), ws)?
             let want_nested = "$target is not a member of this workspace; "
-            want_nested.push("run `blood check` inside $target")
+            want_nested.push("run `luceX check` inside $target")
             assert nested.text == "error: $want_nested\n"
             assert nested.code == 2
         }
@@ -405,7 +405,7 @@ test "import_query_edits marks multi-output derive companions textless for lazy 
     }
 }
 
-test "warm LazySource blood test keeps anchors and hints for textless derive companions" {
+test "warm LazySource luceX test keeps anchors and hints for textless derive companions" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = std.os.temp_dir(sse_tmp(), "qv2-lazy-derive-diag")?
         defer { std.os.remove_all(dir) ?? () }
@@ -491,9 +491,9 @@ pub struct Todo { id: u64 }
         let joined = std.text.join([rf.why.clone() for rf in r2.refusals], "\n")
         assert joined.contains("type_mismatch")
         assert joined.contains("(in src/derive.blood:22:1)")
-        assert joined.contains("run `blood show --expanded d.Row` to inspect the expanded definition")
+        assert joined.contains("run `luceX show --expanded d.Row` to inspect the expanded definition")
         assert joined.contains("(in src/fwd.blood:25:1)")
-        assert joined.contains("run `blood show --expanded d.TodoPatch` to inspect the expanded definition")
+        assert joined.contains("run `luceX show --expanded d.TodoPatch` to inspect the expanded definition")
     }
 }
 

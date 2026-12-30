@@ -316,25 +316,25 @@ test "drive test_runner: resolve_elf_lld probes versioned ld.lld-16..22 and cc_p
     assert clang_version_major("gcc (Ubuntu 13.2.0) 13.2.0") is Option.None
     let h_lin = cc_prereq_hint("clang", .Linux, CcFailure.Spawn {}) ?? ""
     assert h_lin.contains("apt install clang") && h_lin.contains("BLOOD_CC")
-    assert h_lin.contains("blood test --engine vm") && h_lin.contains("apt.llvm.org") && !h_lin.contains("clang-18")
+    assert h_lin.contains("luceX test --engine vm") && h_lin.contains("apt.llvm.org") && !h_lin.contains("clang-18")
     assert h_lin.contains("older than 16") && !h_lin.contains("lld-18")
     assert std.text.count(h_lin, "`") % 2u64 == 0u64
     assert (cc_prereq_hint("clang", .Wasm, CcFailure.Spawn {}) ?? "") == h_lin
     let h_mac = cc_prereq_hint("clang", .MacOs, CcFailure.Spawn {}) ?? ""
-    assert h_mac.contains("xcode-select --install") && h_mac.contains("blood test --engine vm")
+    assert h_mac.contains("xcode-select --install") && h_mac.contains("luceX test --engine vm")
     assert std.text.count(h_mac, "`") % 2u64 == 0u64
     let h_clt = cc_prereq_hint("/usr/bin/clang", .MacOs, CcFailure.Exit { stderr: "xcrun: error: invalid active developer path" }) ?? ""
     assert h_clt.contains("xcode-select --install")
     let h_old = cc_prereq_hint("clang-14", .Linux, CcFailure.Exit { stderr: "error: expected type", clang_major: Option.Some(14) }) ?? ""
     assert h_old.contains("Clang 14") && h_old.contains("Clang 16+")
     assert h_old.contains("apt install clang lld") && h_old.contains("apt.llvm.org") && h_old.contains("BLOOD_CC=/path/to/clang")
-    assert h_old.contains("blood test --engine vm") && !h_old.contains("clang-18") && !h_old.contains("lld-18")
+    assert h_old.contains("luceX test --engine vm") && !h_old.contains("clang-18") && !h_old.contains("lld-18")
     assert h_old.contains("Upgrade via ")
     assert std.text.count(h_old, "`") % 2u64 == 0u64
     let h_ir = cc_prereq_hint("clang", .Linux, CcFailure.Exit { stderr: "error: unknown attribute 'memory'" }) ?? ""
     assert h_ir.contains("Clang 16+")
     assert h_ir.contains("apt install clang lld") && h_ir.contains("apt.llvm.org") && h_ir.contains("BLOOD_CC=/path/to/clang")
-    assert h_ir.contains("blood test --engine vm") && !h_ir.contains("clang-18") && !h_ir.contains("lld-18")
+    assert h_ir.contains("luceX test --engine vm") && !h_ir.contains("clang-18") && !h_ir.contains("lld-18")
     assert std.text.count(h_ir, "`") % 2u64 == 0u64
     let h_wasm = cc_prereq_hint("wasm-ld", .Linux, CcFailure.Spawn {}) ?? ""
     assert h_wasm.contains("BLOOD_WASM_LD")
@@ -347,16 +347,16 @@ test "drive test_runner: compiler identity start hint is conditional and names C
     assert h_lin.contains("apt install clang lld") && h_lin.contains("apt.llvm.org") && h_lin.contains("BLOOD_CC=/path/to/clang")
     assert !h_lin.contains("clang-18") && !h_lin.contains("lld-18")
     assert h_lin.contains("Clang 16+") && h_lin.contains("PATH") && h_lin.contains("BLOOD_CC")
-    assert h_lin.contains("blood test --engine vm")
+    assert h_lin.contains("luceX test --engine vm")
     assert std.text.count(h_lin, "`") % 2u64 == 0u64
     let h_custom = spawn_failure_hint("compiler identity", "could not start customcc", .MacOs) ?? ""
     assert h_custom.contains("exists and is executable") && h_custom.contains("xcode-select --install")
     assert h_custom.contains("Clang 16+") && h_custom.contains("PATH") && h_custom.contains("BLOOD_CC")
-    assert h_custom.contains("blood test --engine vm") && std.text.count(h_custom, "`") % 2u64 == 0u64
+    assert h_custom.contains("luceX test --engine vm") && std.text.count(h_custom, "`") % 2u64 == 0u64
     let h_win = spawn_failure_hint("compiler identity", "could not start clang.exe", .Windows) ?? ""
     assert h_win.contains("exists and is executable") && h_win.contains("Clang 16+")
     assert h_win.contains("PATH") && h_win.contains("BLOOD_CC")
-    assert h_win.contains("blood test --engine vm") && std.text.count(h_win, "`") % 2u64 == 0u64
+    assert h_win.contains("luceX test --engine vm") && std.text.count(h_win, "`") % 2u64 == 0u64
     assert spawn_failure_hint("compile", "cc exit 1: error: unknown attribute 'memory'", .Linux) is Option.None
     assert spawn_failure_hint("compiler identity", "cc exit 1: nope", .Linux) is Option.None
     assert spawn_failure_hint("link", "could not start /usr/bin/ld", .Linux) is Option.None
@@ -518,7 +518,7 @@ test "drive test_runner: Windows prerequisite hints and full parent env inherita
     let h_spawn = cc_prereq_hint("clang.exe", .Windows, CcFailure.Spawn {}) ?? ""
     assert h_spawn.contains("LLVM.LLVM") && h_spawn.contains("BuildTools") && h_spawn.contains("BLOOD_CC")
     assert h_spawn.contains("C++ desktop workload") && h_spawn.contains("Windows SDK")
-    assert h_spawn.contains("blood test --engine vm") && std.text.count(h_spawn, "`") % 2u64 == 0u64
+    assert h_spawn.contains("luceX test --engine vm") && std.text.count(h_spawn, "`") % 2u64 == 0u64
     let h_wasm = cc_prereq_hint("wasm-ld.exe", .Windows, CcFailure.Spawn {}) ?? ""
     assert h_wasm.contains("LLVM.LLVM") && h_wasm.contains("BLOOD_WASM_LD")
     let h_sdk = cc_prereq_hint("clang.exe", .Windows, CcFailure.Exit { stderr: "lld-link: error: could not open 'kernel32.lib': no such file" }) ?? ""
@@ -529,7 +529,7 @@ test "drive test_runner: Windows prerequisite hints and full parent env inherita
     assert h_x86.contains("link the x64 version") && h_x86.ends_with("open the `x64 Native Tools Command Prompt` (in PowerShell: `Enter-VsDevShell` with `-Arch amd64`).") && !h_x86.contains("--target")
     let arm_file = "lld-link: error: kernel32.lib(KERNEL32.dll): machine type arm64 conflicts with x64"
     let h_arm = cc_prereq_hint("clang.exe", .Windows, .Exit { stderr: arm_file, target: .Some(WINDOWS_X64) }) ?? ""
-    assert h_arm.contains("got a file for arm64. To build for arm64, run `blood build` with `--target windows-arm64`. To build for x64, link")
+    assert h_arm.contains("got a file for arm64. To build for arm64, run `luceX build` with `--target windows-arm64`. To build for x64, link")
     // The CPU LLD names counts: a `/MACHINE:` flag can make it differ from the target.
     let targets: Vec<Option<Target>> = [.Some(WINDOWS_ARM64), .Some(WINDOWS_X64), .None]
     for target in targets {
@@ -548,7 +548,7 @@ test "drive test_runner: Windows prerequisite hints and full parent env inherita
     let h_old = cc_prereq_hint("clang-14.exe", .Windows, CcFailure.Exit { stderr: "error: expected type", clang_major: Option.Some(14) }) ?? ""
     assert h_old.contains("Clang 14") && h_old.contains("LLVM.LLVM")
     assert !h_old.contains("BuildTools") && h_old.contains("Upgrade LLVM")
-    assert h_old.contains("blood test --engine vm") && std.text.count(h_old, "`") % 2u64 == 0u64
+    assert h_old.contains("luceX test --engine vm") && std.text.count(h_old, "`") % 2u64 == 0u64
 
     let cmd = link_cc_command("clang.exe", ["@a.rsp", "-o", "a.exe"], false)
     assert cmd.env is Option.None

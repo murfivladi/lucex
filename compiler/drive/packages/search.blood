@@ -160,7 +160,7 @@ priv fn exec_pkg_search(query: str, fmt: blood.diag.RenderFormat) -> blood.diag.
         let packages: Vec<PkgSearchItemJson> = []
         for h in hits {
             let e = PKG_CATALOG[h.index]
-            let add = if e.external { "blood pkg add ${e.name}" } else { "" }
+            let add = if e.external { "luceX pkg add ${e.name}" } else { "" }
             packages.push(PkgSearchItemJson {
                 name: e.name.clone(),
                 category: e.category.clone(),
@@ -193,7 +193,7 @@ priv fn exec_pkg_search(query: str, fmt: blood.diag.RenderFormat) -> blood.diag.
         let caps = pkg_search_caps(e)
         let auth = pkg_search_authority_text(caps.view_of(), e.ffi)
         let label = pkg_search_label(e)
-        let tail = if e.external { "  (blood pkg add ${e.name})" } else { "" }
+        let tail = if e.external { "  (luceX pkg add ${e.name})" } else { "" }
         out.push("${label}  [${auth}]  ${e.summary}${tail}\n")
     }
     blood.diag.Rendered { text: out, code: 0u8 }

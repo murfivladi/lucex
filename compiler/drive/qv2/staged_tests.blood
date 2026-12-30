@@ -268,7 +268,7 @@ test "staged catalog publication leaves accepted checkout.pack, sites, and prese
     }
 }
 
-test "cold unfrozen blood test commits staged head, staged-catalog, and sources.stat; warm edit reuses checkout_edit" {
+test "cold unfrozen luceX test commits staged head, staged-catalog, and sources.stat; warm edit reuses checkout_edit" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = std.os.temp_dir(sse_tmp(), "qv2-staged-test")?
         defer { std.os.remove_all(dir) ?? () }
@@ -1194,8 +1194,8 @@ test "bare check after staged cold test or load --stage-only attaches std proofs
         let inv_test1 = CliInvocation { db: db1.clone(), branch: "main", format: .Compact, cmd: .Test { req: req_all.clone() }, verb: "test" }
         let lib_test1 = staged_open_std("case1 test1 std", mut disk, dir, id)
         let p_test1 = qv2_test_profile()
-        let r_test1 = staged_test_checkout("case1 cold staged blood test", mut disk, inv_test1, req_all, proj, proj, mut lib_test1, id, mut p_test1)
-        staged_assert_receipt("case1 cold staged blood test", r_test1, 2u64, 0u64)
+        let r_test1 = staged_test_checkout("case1 cold staged luceX test", mut disk, inv_test1, req_all, proj, proj, mut lib_test1, id, mut p_test1)
+        staged_assert_receipt("case1 cold staged luceX test", r_test1, 2u64, 0u64)
         assert std.sys.Fs.exists(staged_catalog_path(k2_cache_dir(db1)))?
         assert !(std.sys.Fs.exists("${k2_cache_dir(db1)}/HEAD") ?? true)
 
@@ -1556,8 +1556,8 @@ test "full-stage fallback after staged-only checkout seals StdPrefix and keeps -
         let inv_fn_test1 = CliInvocation { db: db_fn.clone(), branch: "main", format: .Compact, cmd: .Test { req: req_all.clone() }, verb: "test" }
         let lib_fn_test1 = staged_open_std("b2976 case1 test1 std", mut disk, dir, id)
         let p_fn_test1 = qv2_test_profile()
-        let r_fn_test1 = staged_test_checkout("b2976 case1 cold staged blood test", mut disk, inv_fn_test1, req_all.clone(), proj_fn, proj_fn, mut lib_fn_test1, id, mut p_fn_test1)
-        staged_assert_receipt("b2976 case1 cold staged blood test", r_fn_test1, 2u64, 0u64)
+        let r_fn_test1 = staged_test_checkout("b2976 case1 cold staged luceX test", mut disk, inv_fn_test1, req_all.clone(), proj_fn, proj_fn, mut lib_fn_test1, id, mut p_fn_test1)
+        staged_assert_receipt("b2976 case1 cold staged luceX test", r_fn_test1, 2u64, 0u64)
         assert std.sys.Fs.exists(staged_catalog_path(k2_cache_dir(db_fn)))?
         assert !(std.sys.Fs.exists("${k2_cache_dir(db_fn)}/HEAD") ?? true)
 
@@ -2529,7 +2529,7 @@ test "unfrozen build after load --stage-only borrows staged workspace when layou
     }
 }
 
-test "repeat scoped blood check reuses filtered scoped-decls without CatalogReadUnpack and invalidates on edit" {
+test "repeat scoped luceX check reuses filtered scoped-decls without CatalogReadUnpack and invalidates on edit" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         if blood.drive_core.env_text("BLOOD_QUERY_V2_COLD") == "1" { return }
         let dir = std.os.temp_dir(sse_tmp(), "qv2-scoped-decls-hit")?
@@ -2944,7 +2944,7 @@ priv fn staged_test_once(
     (rec, prof)
 }
 
-test "blood test advances staged-only head on checkout_edit fallbacks" {
+test "luceX test advances staged-only head on checkout_edit fallbacks" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let saved_env = staged_scoped_env()
         defer { bp_restore_env(saved_env) }

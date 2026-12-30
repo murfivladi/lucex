@@ -67,7 +67,7 @@ priv fn rt_write_exec_script(path: str, body: str, mode: str) needs { std.sys.Fs
     rt_run_cmd("chmod", mode, path)?
 }
 
-test "blood run: verb spec, help tiers, and CLI parsing" {
+test "luceX run: verb spec, help tiers, and CLI parsing" {
     assert verb_spec("run") is Option.Some {
         value: VerbSpec {
             kind: CommandVerb.Run,
@@ -78,7 +78,7 @@ test "blood run: verb spec, help tiers, and CLI parsing" {
         }
     }
     assert cli_usage().contains("run")
-    assert cli_help_all().contains("  blood run")
+    assert cli_help_all().contains("  luceX run")
     assert verb_help("run").contains("--dev | --release") && verb_help("run").contains("[-- ARGS...]")
 
     // Bare `blood run` defaults to dev=true, empty entry, empty args.
@@ -170,7 +170,7 @@ test "blood run: verb spec, help tiers, and CLI parsing" {
     assert cli_argv_names_db(["--db", "foo", "run", "--", "bar"])
 }
 
-test "blood run: script namespace detection handles shebangs, comments, CRLF, BOM, and existing headers" {
+test "luceX run: script namespace detection handles shebangs, comments, CRLF, BOM, and existing headers" {
     assert run_script_namespace(rt_bytes("namespace demo;\npub fn main() -> u8 { 0u8 }\n").view_of()) == "demo"
     assert run_script_namespace(rt_bytes("namespace a.b.c\npub fn main() -> u8 { 0u8 }\n").view_of()) == "a.b.c"
     assert run_script_namespace(rt_bytes("pub fn main() -> u8 { 0u8 }\n").view_of()) == "script"
@@ -276,7 +276,7 @@ priv fn script_cache_key_for_host(
     }, file_bytes))
 }
 
-test "blood run: cache keys, exit codes, env stripping, and cache base resolution" {
+test "luceX run: cache keys, exit codes, env stripping, and cache base resolution" {
     let dev = RunBuildMode { profile: RunOptProfile.Dev, symbols: false }
     let rel = RunBuildMode { profile: RunOptProfile.Release, symbols: false }
     let sym = RunBuildMode { profile: RunOptProfile.Dev, symbols: true }
@@ -392,7 +392,7 @@ test "blood run: cache keys, exit codes, env stripping, and cache base resolutio
     }
 }
 
-test "blood run: script reader rejects NUL bytes, directories, oversized files, devices, and FIFOs" {
+test "luceX run: script reader rejects NUL bytes, directories, oversized files, devices, and FIFOs" {
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let tmp = std.r#test.TempDir.with_prefix("blood-run-read")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -454,7 +454,7 @@ test "blood run: script reader rejects NUL bytes, directories, oversized files, 
     }
 }
 
-test "blood run: missing script, post-dash-dash --db, symlinked <db>/run, and bad workspace entry fail without creating run dirs" {
+test "luceX run: missing script, post-dash-dash --db, symlinked <db>/run, and bad workspace entry fail without creating run dirs" {
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let tmp = std.r#test.TempDir.with_prefix("blood-run-missing")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -523,7 +523,7 @@ test "blood run: missing script, post-dash-dash --db, symlinked <db>/run, and ba
     }
 }
 
-test "blood run: missing entry hints name blood run instead of blood build" {
+test "luceX run: missing entry hints name luceX run instead of luceX build" {
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let tmp = std.r#test.TempDir.with_prefix("blood-run-hint")?
         defer std.r#test.TempDir.close_quiet(move tmp)
@@ -549,14 +549,14 @@ test "blood run: missing entry hints name blood run instead of blood build" {
             let out = run_workspace_with(mut disk, inv, id, target, mode, "", [], mut tel, Option.Some(lib.clone()), RunStdSource.Empty, Option<Vec<str>>.None, run_default_spawn_opts())
             assert out.code == 2u8
             assert out.text.contains("has no `entry:` field")
-            assert out.text.contains("`blood run <entry>`")
+            assert out.text.contains("`luceX run <entry>`")
             assert out.text.contains("entry: \"l.main\"")
-            assert !out.text.contains("blood build")
+            assert !out.text.contains("luceX build")
             let build_cmd = Command.Build { entry: target.clone(), out: "" }
             match qv2_resolve_build_cmd(mut disk, lib, build_cmd, lib) {
                 .Err(msg) => {
-                    assert msg.contains("`blood build <entry>`")
-                    assert !msg.contains("blood run")
+                    assert msg.contains("`luceX build <entry>`")
+                    assert !msg.contains("luceX run")
                 }
                 .Ok(_) => assert false
             }
@@ -565,13 +565,13 @@ test "blood run: missing entry hints name blood run instead of blood build" {
             let tel = rt_tel(inv)
             let out = run_workspace_with(mut disk, inv, id, target, mode, "", [], mut tel, Option.Some(dir.clone()), RunStdSource.Empty, Option<Vec<str>>.None, run_default_spawn_opts())
             assert out.code == 2u8
-            assert out.text.contains("`blood run <entry>`")
-            assert !out.text.contains("blood build")
+            assert out.text.contains("`luceX run <entry>`")
+            assert !out.text.contains("luceX build")
         }
     }
 }
 
-test "blood run: single-file cache verification rejects symlinks, lax modes, and wrong uid; valid hit runs cleanly" {
+test "luceX run: single-file cache verification rejects symlinks, lax modes, and wrong uid; valid hit runs cleanly" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let saved_bypass = clear_run_cache_bypass_env()
@@ -710,7 +710,7 @@ priv fn write_dsym_bundle(dir: str, tag: str) needs { std.sys.Fs } fails { std.s
     std.sys.Fs.write("$dir/bin.dSYM/Contents/Resources/Relocations/aarch64/bin.yml", rt_bytes("reloc-$tag"))?
 }
 
-test "blood run: standalone script cache preserves, verifies, and repairs sibling bin.dSYM" {
+test "luceX run: standalone script cache preserves, verifies, and repairs sibling bin.dSYM" {
     let dev_plain = RunBuildMode { profile: .Dev, symbols: false }
     let rel_plain = RunBuildMode { profile: .Release, symbols: false }
     let dev_sym = RunBuildMode { profile: .Dev, symbols: true }
@@ -1091,7 +1091,7 @@ test "blood run: standalone script cache preserves, verifies, and repairs siblin
     }
 }
 
-test "blood run: private names carry host/PID-namespace scope, survive replacement, and sweep only dead same-scope owners" {
+test "luceX run: private names carry host/PID-namespace scope, survive replacement, and sweep only dead same-scope owners" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = std.os.temp_dir(sse_tmp(), "blood-run-private")?
@@ -1151,7 +1151,7 @@ test "blood run: private names carry host/PID-namespace scope, survive replaceme
     }
 }
 
-test "blood run: pinned run dir rejects substitution and Linux executes the staged descriptor" {
+test "luceX run: pinned run dir rejects substitution and Linux executes the staged descriptor" {
     if !std.os.linux() { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let root = std.os.temp_dir(sse_tmp(), "blood-run-pin")?
@@ -1223,7 +1223,7 @@ test "blood run: pinned run dir rejects substitution and Linux executes the stag
     }
 }
 
-test "blood run: cursor lock key groups entries and modes sharing a cursor domain" {
+test "luceX run: cursor lock key groups entries and modes sharing a cursor domain" {
     provide { std.os.Libc } {
         let host = blood.drive_core.physical_host_target().triple()
         let rel_a = Command.Build { entry: "a.main", out: "a", target: host.clone(), dev: false, symbols: false, kind: .Executable }
@@ -1238,7 +1238,7 @@ test "blood run: cursor lock key groups entries and modes sharing a cursor domai
     }
 }
 
-test "blood run: copy fallback preserves owner mode, refuses non-executable files, and only runs on link-unsupported errnos" {
+test "luceX run: copy fallback preserves owner mode, refuses non-executable files, and only runs on link-unsupported errnos" {
     assert run_link_fallback_errno(std.os.EXDEV)
     assert run_link_fallback_errno(std.os.EPERM)
     assert run_link_fallback_errno(std.os.ENOSYS)
@@ -1372,7 +1372,7 @@ test "blood run: copy fallback preserves owner mode, refuses non-executable file
     }
 }
 
-test "blood run: run_open_workspace_run_dir rejects trailing-slash symlinks and writable db, and run_lock_key rejects hard links" {
+test "luceX run: run_open_workspace_run_dir rejects trailing-slash symlinks and writable db, and run_lock_key rejects hard links" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let root = std.os.temp_dir(sse_tmp(), "blood-run-db-guard")?
@@ -1449,7 +1449,7 @@ test "blood run: run_open_workspace_run_dir rejects trailing-slash symlinks and 
     }
 }
 
-test "blood run: standalone script cache separates BLOOD_NATIVE_TARGET overrides sharing an executable suffix" {
+test "luceX run: standalone script cache separates BLOOD_NATIVE_TARGET overrides sharing an executable suffix" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let saved_bypass = clear_run_cache_bypass_env()
@@ -1503,7 +1503,7 @@ test "blood run: standalone script cache separates BLOOD_NATIVE_TARGET overrides
     }
 }
 
-test "blood run: end-to-end compile and run for scripts, cache hardening, --frozen, dev backend, std-store, and workspace members" {
+test "luceX run: end-to-end compile and run for scripts, cache hardening, --frozen, dev backend, std-store, and workspace members" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let saved_bypass = clear_run_cache_bypass_env()
@@ -1984,7 +1984,7 @@ priv fn human_doc_has_row_text(doc: Option<blood.diag.HumanDoc>, needle: str) ->
     false
 }
 
-test "blood run: standalone script diagnostics keep original filename, locations, source display, and structured frames" {
+test "luceX run: standalone script diagnostics keep original filename, locations, source display, and structured frames" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let saved_cwd = provide { std.sys.FsSys } { std.sys.cwd()? }
@@ -2181,7 +2181,7 @@ test "blood run: standalone script diagnostics keep original filename, locations
     }
 }
 
-test "blood run: default_ns opts out of incremental checkout reuse and avoids stale rebind" {
+test "luceX run: default_ns opts out of incremental checkout reuse and avoids stale rebind" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let tmp = std.r#test.TempDir.with_prefix("blood-run-default-ns")?
@@ -2265,7 +2265,7 @@ test "blood run: default_ns opts out of incremental checkout reuse and avoids st
     }
 }
 
-test "blood run: standalone script cache binds build env knobs and honors cache-bypass env vars" {
+test "luceX run: standalone script cache binds build env knobs and honors cache-bypass env vars" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let saved_bypass = clear_run_cache_bypass_env()
@@ -2692,7 +2692,7 @@ test "blood run: standalone script cache binds build env knobs and honors cache-
     }
 }
 
-test "blood run: script_source_remap_unit_sources remaps staged non-std files" {
+test "luceX run: script_source_remap_unit_sources remaps staged non-std files" {
     let uid_main = blood.link.UnitId.Content { hash: blood.Hash { a: 1u64, b: 0u64, c: 0u64, d: 0u64 } }
     let uid_other = blood.link.UnitId.Content { hash: blood.Hash { a: 2u64, b: 0u64, c: 0u64, d: 0u64 } }
     let uid_std = blood.link.UnitId.Content { hash: blood.Hash { a: 3u64, b: 0u64, c: 0u64, d: 0u64 } }
@@ -2719,7 +2719,7 @@ test "blood run: script_source_remap_unit_sources remaps staged non-std files" {
     assert sources.get_cloned(uid_main) is .Some(m3) && m3.file == "sub/nested.blood"
 }
 
-test "blood run: standalone script runtime trap reports script filename and isolates cache" {
+test "luceX run: standalone script runtime trap reports script filename and isolates cache" {
     if std.os.target() is .Windows { return }
     provide { std.os.Libc, std.sys.SystemEnv, std.sys.SystemFs, std.sys.SystemProcess } {
         let saved_cwd = provide { std.sys.FsSys } { std.sys.cwd()? }

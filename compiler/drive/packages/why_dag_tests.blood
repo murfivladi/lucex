@@ -215,7 +215,7 @@ test "pkg why: exec_pkg_why rejects missing target with exact messages and handl
 
         let no_lock = exec_pkg_why(root, "absent", blood.diag.RenderFormat.Compact)
         assert no_lock.code == 1u8
-        assert no_lock.text.contains("dependency 'absent' not found (no package.lock present; run `blood pkg lock` first)")
+        assert no_lock.text.contains("dependency 'absent' not found (no package.lock present; run `luceX pkg lock` first)")
 
         let zeros = "0".repeat(64u64)
         let pin = "blake3:$zeros"

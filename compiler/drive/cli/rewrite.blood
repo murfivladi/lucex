@@ -519,7 +519,7 @@ priv fn rewrite_process_file(
             if rewrite_plan is .Some {
                 return .Err(rewrite_sweep_error(
                     sweep, "stale_file",
-                    "`$rel` now matches the migration file after workspace staging; re-run `blood rewrite`",
+                    "`$rel` now matches the migration file after workspace staging; re-run `luceX rewrite`",
                     fmt,
                 ))
             }
@@ -611,7 +611,7 @@ priv fn rewrite_process_file(
             if outcome is .Aborted { abort, unrestored } {
                 let (kind, msg) = format_commit_abort(abort, unrestored, AbortCopy {
                     stale_cause: "changed during rewrite",
-                    stale_hint: "re-run `blood rewrite`",
+                    stale_hint: "re-run `luceX rewrite`",
                     result_adj: "rewritten",
                     prior_changed: sweep.committed.len(),
                 })
@@ -723,12 +723,12 @@ priv fn stage_manifest_edit(
     if exclude_id is .Some(eid) && snap.identity == .Some(eid) {
         return .Err(rewrite_sweep_error(
             sweep, "stale_file",
-            "`${edit.rel}` matches the migration file; re-run `blood rewrite`", fmt,
+            "`${edit.rel}` matches the migration file; re-run `luceX rewrite`", fmt,
         ))
     }
     if snap.text != edit.base {
         return .Err(rewrite_sweep_error(
-            sweep, "stale_file", "`${edit.rel}` changed during rewrite; re-run `blood rewrite`", fmt,
+            sweep, "stale_file", "`${edit.rel}` changed during rewrite; re-run `luceX rewrite`", fmt,
         ))
     }
     if edit.next == edit.base { return .Ok(()) }
@@ -819,7 +819,7 @@ priv fn rewrite_sweep_files(
                 .Ok(.Aborted { abort, unrestored }) => {
                     let (kind, msg) = format_commit_abort(abort, unrestored, AbortCopy {
                         stale_cause: "changed during rewrite",
-                        stale_hint: "re-run `blood rewrite`",
+                        stale_hint: "re-run `luceX rewrite`",
                         result_adj: "rewritten",
                         prior_changed: 0,
                     })
@@ -953,7 +953,7 @@ priv fn run_rewrite_profiled(
     if opts.target is .List { return render_rewrite_list(fmt) }
     if !(edit_io_mode(disk) is .DirFd) {
         return rewrite_error(
-            "usage", "`blood rewrite` requires Linux or macOS on a live filesystem", fmt, 2,
+            "usage", "`luceX rewrite` requires Linux or macOS on a live filesystem", fmt, 2,
         )
     }
     let pass_label: Option<str> = .None
@@ -1288,7 +1288,7 @@ priv fn run_rewrite_profiled(
         if pin_hold_reason is .Some(why) {
             sweep.notes.push(RewriteNoteJson {
                 path: pp.rel.clone(), line: 1, col: 1, symbol: "",
-                message: "toolchain pin left at ${pp.from} because $why; verify and run `blood toolchain use ${pp.target}`",
+                message: "toolchain pin left at ${pp.from} because $why; verify and run `luceX toolchain use ${pp.target}`",
             })
         } else if apply_or_preview_pin(pp, opts.apply, fmt, mut sweep) is .Err(err) {
             return err
@@ -1341,9 +1341,9 @@ priv fn run_rewrite_profiled(
     if release_meta is .Some(meta) {
         if meta.requested_to is .Some(req) {
             let msg = if meta.stop_reason is .Some(.Replace) {
-                "Stopped at release ${meta.to} before composing across `.Replace` rules (requested $req); verify, commit, then re-run `blood rewrite --to $req`.\n"
+                "Stopped at release ${meta.to} before composing across `.Replace` rules (requested $req); verify, commit, then re-run `luceX rewrite --to $req`.\n"
             } else {
-                "Stopped at bridge release ${meta.to} (requested $req); verify, commit, then re-run `blood rewrite --to $req`.\n"
+                "Stopped at bridge release ${meta.to} (requested $req); verify, commit, then re-run `luceX rewrite --to $req`.\n"
             }
             out.push(msg)
         }

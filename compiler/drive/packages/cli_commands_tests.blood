@@ -39,7 +39,7 @@ priv fn remove_grants_target(path: str, orig: str, next: str) -> PkgCommitTarget
     }
 }
 
-test "blood pkg remove prunes grants in standalone packages and workspaces and reports them" {
+test "luceX pkg remove prunes grants in standalone packages and workspaces and reports them" {
     provide { std.os.Libc, std.sys.SystemFs } {
         let root = std.os.temp_dir(blood.drive_core.host_temp_dir(), "pkg-rm-grants")?
         defer { pf_cleanup(root) }

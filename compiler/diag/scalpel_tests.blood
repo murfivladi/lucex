@@ -200,7 +200,7 @@ test "scalpel: width clamping, long header loc preservation, unbreakable words, 
         loc: "a/very/deep/nested/directory/structure/that/exceeds/width/mod.blood:42:17",
         head: "expected $long_token",
         notes: ["also $long_token"],
-        end: "blood guide language",
+        end: "luceX guide language",
     }
     let out = render_styled_lines(render_human_doc(HumanDoc.Frames { frames: [frame] }, 60u64, std.sys.ColorDepth.Mono), std.sys.ColorDepth.Mono)
     assert max_plain_line_cells(out) <= 60u64
@@ -388,7 +388,7 @@ test "scalpel: cut-wire respects positional MissingProvider and actual ProviderC
 
 test "scalpel: help, show, guide, lint, test strip, and multi-manifest pkg screens" {
     let help_wide = render_styled_lines(render_human_doc(HumanDoc.Help { version: "0.0.19" }, 100u64, std.sys.ColorDepth.Mono), std.sys.ColorDepth.Mono)
-    assert help_wide.contains("--lib --workspace") && help_wide.contains("blood --help-all")
+    assert help_wide.contains("--lib --workspace") && help_wide.contains("luceX --help-all")
     let help_narrow = render_styled_lines(render_human_doc(HumanDoc.Help { version: "0.0.19" }, 68u64, std.sys.ColorDepth.Mono), std.sys.ColorDepth.Mono)
     assert !help_narrow.contains("--lib --workspace")
 
@@ -1058,7 +1058,7 @@ test "scalpel views: New, LintFix, LintDead, ShowMany, and Report fit widths and
         ],
         next_steps: [
             NewStepRow { text: "cd sub/demo" },
-            NewStepRow { text: "blood test", note: "runs checks" },
+            NewStepRow { text: "luceX test", note: "runs checks" },
             NewStepRow { text: "# edit lib.blood", kind: .Comment },
         ],
     }
@@ -1289,7 +1289,7 @@ test "scalpel views: New, LintFix, and LintDead sanitize control sequences in Mo
             kind: hostile.clone(),
             files: [NewFileRow { path: "$hostile.blood", note: hostile.clone() }],
             next_steps: [
-                NewStepRow { text: "blood test $hostile", note: hostile.clone() },
+                NewStepRow { text: "luceX test $hostile", note: hostile.clone() },
                 NewStepRow { text: "# $hostile", kind: .Comment },
             ],
         },

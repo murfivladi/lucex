@@ -557,9 +557,9 @@ priv fn pkg_found_checked_with_miss(mut disk: Disk, clean: str, shape: PkgShape,
             let at = match pkg_external_dep_owner(found.view_of(), root_pkg, d.name) {
                 .Some(owner) => {
                     let who = "package '${owner.pkg}' (${pkg_manifest_name(owner.dir)})"
-                    "external dependency '${d.name}' in $who needs blood pkg lock"
+                    "external dependency '${d.name}' in $who needs luceX pkg lock"
                 }
-                .None => "external dependency '${d.name}' needs blood pkg lock"
+                .None => "external dependency '${d.name}' needs luceX pkg lock"
             }
             fail .Malformed { path: "package.lock", at }
         }

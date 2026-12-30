@@ -299,7 +299,7 @@ priv fn pkg_official_tag_receipt_backfill(cache: str, dep_name: str, url: str, t
     } catch {
         std.sys.IoError { kind, path } => {
             if !pkg_git_lock_write_denied(kind) { fail std.sys.IoError { kind, path } }
-            fail PkgFault { why: "cannot write release tag receipt '$path' for '$dep_name' in read-only cache '$cache'; make the cache writable or run blood pkg fetch with a writable BLOOD_PKG_CACHE" }
+            fail PkgFault { why: "cannot write release tag receipt '$path' for '$dep_name' in read-only cache '$cache'; make the cache writable or run luceX pkg fetch with a writable BLOOD_PKG_CACHE" }
         }
     }
 }
@@ -346,7 +346,7 @@ priv fn pkg_official_tag_check(
         })?
     }
     if tagged != d.rev {
-        fail PkgFault { why: "package.lock says '${d.name}' is from ${d.ref[10u64..d.ref.len()]}, but its commit ${d.rev[0..12]} is not that release (${tagged[0..12]}); run blood pkg lock" }
+        fail PkgFault { why: "package.lock says '${d.name}' is from ${d.ref[10u64..d.ref.len()]}, but its commit ${d.rev[0..12]} is not that release (${tagged[0..12]}); run luceX pkg lock" }
     }
     match access {
         .ReadOnly => fail pkg_readonly_pass_fault(cache, d.name)

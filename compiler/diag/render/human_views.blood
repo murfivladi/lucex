@@ -439,7 +439,7 @@ priv fn render_help_all_doc(version: str, groups: Vec<HelpGroupDoc>, global_flag
     }
 
     out.push(thin_rule(w))
-    out.push(render_help_footer(HelpFooterSpec { left_cmd: "blood <verb> -h", left_note: "its flags", right_cmd: "blood --help", right_note: "everyday verbs" }, w))
+    out.push(render_help_footer(HelpFooterSpec { left_cmd: "luceX <verb> -h", left_note: "its flags", right_cmd: "luceX --help", right_note: "everyday verbs" }, w))
     out
 }
 
@@ -527,7 +527,7 @@ priv fn render_verb_help_doc(
 
     out.push(StyledLine.empty())
     out.push(thin_rule(w))
-    out.push(render_help_footer(HelpFooterSpec { left_cmd: "blood --help", left_note: "everyday verbs", right_cmd: "blood --help-all", right_note: "the rest" }, w))
+    out.push(render_help_footer(HelpFooterSpec { left_cmd: "luceX --help", left_note: "everyday verbs", right_cmd: "luceX --help-all", right_note: "the rest" }, w))
     out
 }
 
@@ -627,7 +627,7 @@ priv fn render_new_doc(name: str, dir: str, kind: str, files: Vec<NewFileRow>, n
             let txt = clean_inline(s.text)
             match s.kind {
                 .Command => {
-                    if txt.starts_with("blood ") {
+                    if txt.starts_with("luceX ") {
                         row.push_line(cmd_seg(txt))
                     } else {
                         row.push(txt, Style.bold_of(.Txt))

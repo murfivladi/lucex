@@ -102,7 +102,7 @@ test "dx wiring: check and edit render caret snippets for rejected Site.Expr dia
     }
 }
 
-test "dx wiring: blood lint verb parses and reports semantic findings in human and JSON modes" {
+test "dx wiring: luceX lint verb parses and reports semantic findings in human and JSON modes" {
     let p_all = parse_args(["lint"], DRIVE_DEFAULT_DB, blood.diag.RenderFormat.Tty)?
     assert p_all.cmd is Command.Lint { targets, .. } && targets.len() == 0
     let p_some = parse_args(["--json", "lint", "app.flaggy"], DRIVE_DEFAULT_DB, blood.diag.RenderFormat.Tty)?
@@ -138,7 +138,7 @@ test "dx wiring: blood lint verb parses and reports semantic findings in human a
     }
 }
 
-test "dx wiring: blood lint accepts directory targets, skips package.blood manifests and errors on missing directories" {
+test "dx wiring: luceX lint accepts directory targets, skips package.blood manifests and errors on missing directories" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         blood.dev_x64.enable_test_host_override()
         let quiet = lc_quiet()
@@ -191,7 +191,7 @@ test "dx wiring: blood lint accepts directory targets, skips package.blood manif
     }
 }
 
-test "dx wiring: blood lint skips a shell-globbed package.blood and matches directory prefixes of staged files" {
+test "dx wiring: luceX lint skips a shell-globbed package.blood and matches directory prefixes of staged files" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         blood.dev_x64.enable_test_host_override()
         let quiet = lc_quiet()

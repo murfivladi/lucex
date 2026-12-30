@@ -363,7 +363,7 @@ test "parallel blood runs across entries and symbol modes sharing a cursor never
     }
 }
 
-test "blood run --dev with BLOOD_DEV_BACKEND=x64 runs its provider-backed launcher on Linux" {
+test "luceX run --dev with BLOOD_DEV_BACKEND=x64 runs its provider-backed launcher on Linux" {
     if !blood.dev_x64.supported() { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let .Some(lab) = mtb_lab()? else { return }
@@ -379,7 +379,7 @@ test "blood run --dev with BLOOD_DEV_BACKEND=x64 runs its provider-backed launch
     }
 }
 
-test "a blood run in flight keeps its own binary while a second run rebuilds and replaces it" {
+test "a luceX run in flight keeps its own binary while a second run rebuilds and replaces it" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let .Some(lab) = mtb_lab()? else { return }
         defer { std.os.remove_all(lab.dir) ?? () }
@@ -392,7 +392,7 @@ test "a blood run in flight keeps its own binary while a second run rebuilds and
     }
 }
 
-test "a program under blood run can run its own entry and build every target on the same store" {
+test "a program under luceX run can run its own entry and build every target on the same store" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         if !bp_have_wasm_ld() { return }
         let .Some(lab) = mtb_lab()? else { return }
@@ -414,7 +414,7 @@ test "a program under blood run can run its own entry and build every target on 
     }
 }
 
-test "blood run under any umask caches a binary only its owner can write, and later runs still hit it" {
+test "luceX run under any umask caches a binary only its owner can write, and later runs still hit it" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let .Some(lab) = mtb_lab()? else { return }
         defer { std.os.remove_all(lab.dir) ?? () }
@@ -451,7 +451,7 @@ test "blood run under any umask caches a binary only its owner can write, and la
     }
 }
 
-test "blood run rejects hard-linked cursor and key locks without deadlocking" {
+test "luceX run rejects hard-linked cursor and key locks without deadlocking" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let .Some(lab) = mtb_lab()? else { return }
         defer { std.os.remove_all(lab.dir) ?? () }

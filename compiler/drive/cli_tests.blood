@@ -65,18 +65,18 @@ pub const CT_GLYPHS_SRC: str = "namespace app;\n\nfn f(a: u64, b: u64) -> u64 { 
 
 test "guide: the primer advertises only live verbs, never one the parser refuses" {
     let dead: Vec<str> = [
-        "blood context", "blood defs", "blood put", "blood query", "blood write-out",
-        "blood trace", "blood tests", "blood callers", "blood hole", "blood dead",
-        "blood emit-ir", "blood build-std-store", "blood edit", "blood status", "blood forge",
-        "blood key",
+        "luceX context", "luceX defs", "luceX put", "luceX query", "luceX write-out",
+        "luceX trace", "luceX tests", "luceX callers", "luceX hole", "luceX dead",
+        "luceX emit-ir", "luceX build-std-store", "luceX edit", "luceX status", "luceX forge",
+        "luceX key",
     ]
     for word in dead {
         assert !guide_text().contains(word)
         assert !guide_std_text().contains(word)
     }
     let g = guide_text()
-    assert g.contains("blood show") && g.contains("blood map") && g.contains("blood load .") && g.contains("blood test")
-    assert g.contains("blood check")
+    assert g.contains("luceX show") && g.contains("luceX map") && g.contains("luceX load .") && g.contains("luceX test")
+    assert g.contains("luceX check")
     // The primer names the product "Blood", never the retired "Blood 2" working title.
     assert g.starts_with("Blood guide") && !g.contains("Blood 2")
     let gs = guide_std_text()
@@ -94,8 +94,8 @@ test "guide: the primer advertises only live verbs, never one the parser refuses
 
 test "drive cli: --help names the usage header and guide, --help-all groups the rest" {
     let u = cli_usage()
-    assert u.starts_with("usage: blood [options] <verb> [args]\n")
-    assert u.contains("blood --help-all") && u.contains("blood guide")
+    assert u.starts_with("usage: luceX [options] <verb> [args]\n")
+    assert u.contains("luceX --help-all") && u.contains("luceX guide")
     assert !u.contains("build-std-store")
     let all = cli_help_all()
     assert all.contains("Project & Packages") && all.contains("pkg") && all.contains("cache")
@@ -127,7 +127,7 @@ test "drive cli: end-to-end help and unknown command refusals" {
         assert help.code == 0u8 && help.text.starts_with("usage: blood")
 
         let all = drive_run_default(mut disk, ["--help-all"], "st", id.clone())
-        assert all.code == 0u8 && all.text.contains("Reference") && all.text.contains("blood guide")
+        assert all.code == 0u8 && all.text.contains("Reference") && all.text.contains("luceX guide")
         let help_all = drive_run_default(mut disk, ["help", "--all"], "st", id.clone())
         assert help_all.code == 0u8 && help_all.text == all.text
         let help_plain = drive_run_default(mut disk, ["help"], "st", id.clone())
@@ -144,7 +144,7 @@ test "drive cli: end-to-end help and unknown command refusals" {
         let help_build_json = drive_run_default(mut disk, ["--json", "help", "build"], "st", id.clone())
         let help_build_json_want = "${blood.drive_core.json_obj([("ok", "true"), ("text", std.json.encode<str>(verb_help("build")))])}\n"
         assert help_build_json.code == 0u8 && ct_valid_json(help_build_json.text) && help_build_json.text == help_build_json_want
-        assert help_build_json.text.starts_with("{\"ok\":true,\"text\":") && !help_build_json.text.contains("\"error\":") && help_build_json.text.contains("usage: blood build")
+        assert help_build_json.text.starts_with("{\"ok\":true,\"text\":") && !help_build_json.text.contains("\"error\":") && help_build_json.text.contains("usage: luceX build")
         let help_db = drive_run_default(mut disk, ["--db", "st", "help"], "st", id.clone())
         assert help_db.code == 0u8 && help_db.text == help.text
         // Anything else after `help` is rejected instead of ignored.
@@ -305,7 +305,7 @@ test "drive cli: pkg lock and fetch are store-free strict verbs" {
 
 priv fn ct_assert_retired(mut disk: blood.drive_core.Disk, db: str, id: blood.emit.BinaryIdentity, argv: Vec<str>, expected_verb: str) needs { std.os.Libc } {
     let Option.Some(hint) = retired_verb_hint(expected_verb) else { assert false; return }
-    let msg = "`blood $expected_verb` is retired; $hint"
+    let msg = "`luceX $expected_verb` is retired; $hint"
     assert ct_parse_err(argv) is Option.Some(CliError.UnknownCommand { verb }) && verb == expected_verb
     let out = drive_run_default(mut disk, argv, db, id)
     assert out.code == 2u8 && out.text == "error: $msg\n"
@@ -441,15 +441,15 @@ test "drive cli: std_store_candidates prioritizes versioned std-store-<suffix> a
         assert picked.ends_with("/opt/share/blood/std-store-0.1")
     }
 }
-test "eval-dx: blood --version and -V exit 0 with compact hash and touch no store" {
+test "eval-dx: luceX --version and -V exit 0 with compact hash and touch no store" {
     provide { std.os.Libc } {
         let disk = blood.drive_core.mem_files()
         let id = blood.emit.BinaryIdentity.from_hash(blood.Hash { a: 0xab, b: 0xcd, c: 0xef, d: 0x01 }, "")?
         let want = "${blood.drive_core.short_hash(id.image)}, store vintage ${blood.drive_core.short_hash(blood.drive_core.store_vintage())}"
         let v_long = drive_run_default(mut disk, ["--version"], "never_opened", id.clone())
-        assert v_long.code == 0u8 && v_long.text == "blood ${blood.BLOOD_VERSION} ($want)\n" && !v_long.text.contains("usage:")
+        assert v_long.code == 0u8 && v_long.text == "luceX ${blood.BLOOD_VERSION} ($want)\n" && !v_long.text.contains("usage:")
         let v_short = drive_run_default(mut disk, ["-V"], "never_opened", id.clone())
-        assert v_short.code == 0u8 && v_short.text == "blood ${blood.BLOOD_VERSION} ($want)\n"
+        assert v_short.code == 0u8 && v_short.text == "luceX ${blood.BLOOD_VERSION} ($want)\n"
         let full_hex = blood.Hash.hex(id.image)
         let v_json = drive_run_default(mut disk, ["--version", "--json"], "never_opened", id.clone())
         assert v_json.code == 0u8 && ct_valid_json(v_json.text) && v_json.text.contains("\"ok\":true") && v_json.text.contains("\"version\":\"${blood.BLOOD_VERSION}\"") && v_json.text.contains("\"compiler\":\"$full_hex\"")
@@ -457,18 +457,18 @@ test "eval-dx: blood --version and -V exit 0 with compact hash and touch no stor
         let v_short_json = drive_run_default(mut disk, ["--json", "-V"], "never_opened", id.clone())
         assert v_short_json.code == 0u8 && ct_valid_json(v_short_json.text) && v_short_json.text.contains("\"version\":\"${blood.BLOOD_VERSION}\"")
         let v_db = drive_run_default(mut disk, ["--db", "never_opened", "-V"], "never_opened", id)
-        assert v_db.code == 0u8 && v_db.text == "blood ${blood.BLOOD_VERSION} ($want)\n"
+        assert v_db.code == 0u8 && v_db.text == "luceX ${blood.BLOOD_VERSION} ($want)\n"
         assert disk.mem_len() == 0
     }
 }
 
-test "blood --version without embedded stage record skips image hashing and bin-id cache" {
+test "luceX --version without embedded stage record skips image hashing and bin-id cache" {
     // Test binaries link no stage-id record; calling `render_version` outside `std.os.Libc`
     // confirms at compile time that it performs no executable read or cache write.
     assert blood.emit.BinaryIdentity.embedded() is .None
     let vintage = blood.drive_core.store_vintage()
     let vintage_short = "store vintage ${blood.drive_core.short_hash(vintage)}"
-    let want_text = "blood ${blood.BLOOD_VERSION} ($vintage_short)\n"
+    let want_text = "luceX ${blood.BLOOD_VERSION} ($vintage_short)\n"
     let pure_text = render_version(.None, .Compact)
     assert pure_text.code == 0u8 && pure_text.text == want_text && pure_text.doc is .None
     let pure_json = render_version(.None, .Json)
@@ -815,14 +815,14 @@ priv fn guide_std_cursor_count(src: str) -> u64 fails { std.json.Bad } {
     c.field("count")?.as_u64()?
 }
 
-test "blood guide std: NoStore overview pointer, <=5KB typed std card, JSON, and unknown topic rejection" {
+test "luceX guide std: NoStore overview pointer, <=5KB typed std card, JSON, and unknown topic rejection" {
     provide { std.os.Libc } {
         let disk = blood.drive_core.mem_files()
         let id = blood.emit.BinaryIdentity.from_hash(blood.Hash { a: 0x77, b: 0x78, c: 0x79, d: 0x7a }, "")?
 
         let ov = drive_run_default(mut disk, ["guide"], "nonexistent-store", id.clone())
         assert ov.code == 0u8 && ov.text.len() <= GUIDE_BYTE_CAP
-        assert ov.text.contains("blood guide std") && ov.text.contains("try { f()? }")
+        assert ov.text.contains("luceX guide std") && ov.text.contains("try { f()? }")
         assert ov.text.contains("CLI: $GUIDE_CLI_MAIN\n")
 
         let card = drive_run_default(mut disk, ["guide", "std"], "nonexistent-store", id.clone())
@@ -850,12 +850,12 @@ test "blood guide std: NoStore overview pointer, <=5KB typed std card, JSON, and
     }
 }
 
-test "blood guide lists, overview and every registered topic render in human and JSON form" {
+test "luceX guide lists, overview and every registered topic render in human and JSON form" {
     provide { std.os.Libc } {
         let disk = blood.drive_core.mem_files()
         let id = blood.emit.BinaryIdentity.from_hash(blood.Hash { a: 0x77, b: 0x78, c: 0x79, d: 0x7b }, "")?
         let list_h = drive_run_default(mut disk, ["guide", "list"], "nonexistent-store", id.clone())
-        assert list_h.code == 0u8 && list_h.text.len() > 0u64 && list_h.text.contains("blood guide <topic>")
+        assert list_h.code == 0u8 && list_h.text.len() > 0u64 && list_h.text.contains("luceX guide <topic>")
         let list_j = drive_run_default(mut disk, ["guide", "list", "--json"], "nonexistent-store", id.clone())
         assert list_j.code == 0u8 && list_j.text.len() > 0u64 && ct_valid_json(list_j.text)
         let parsed: GuideListJson = std.json.decode<GuideListJson>(list_j.text)?
@@ -875,7 +875,7 @@ test "blood guide lists, overview and every registered topic render in human and
     }
 }
 
-test "blood guide std: every advertised std signature compiles and runs" {
+test "luceX guide std: every advertised std signature compiles and runs" {
     // str & std.text
     let s: str = "  hello world  "
     assert s.len() == 15u64 && !s.is_empty() && s.byte(2u64) == 'h'
@@ -1453,7 +1453,7 @@ test "drive cli: help attaches Scalpel HumanDoc.Help on interactive TTY and stay
             let streams = resolve_output_color_streams(tty_help)
             assert streams.mono_frames && !streams.use_scalpel
             let rendered = format_terminal_output(tty_help, streams)
-            assert !rendered.contains("\x1b[") && rendered.contains("━━━━━") && rendered.contains("blood --help-all")
+            assert !rendered.contains("\x1b[") && rendered.contains("━━━━━") && rendered.contains("luceX --help-all")
         }
         // Piped, agent, CI, NO_COLOR, and TERM=dumb all keep plain cli_usage() verbatim.
         provide { ScEnvTruecolor, ScStdioPipe } {
@@ -1747,7 +1747,7 @@ test "drive cli: zero-arg build resolves Package.entry, subdirs, overrides, and 
         // Hot-reload Dylib is not @export-rooted and still requires Package.entry.
         let dylib_bare = Command.Build { entry: "", out: "", kind: blood.drive_core.LinkKind.Dylib, target: "x86_64-unknown-linux-gnu" }
         let dylib_err = ct_build_err(mut mem, dylib_bare, "outer/ws/libs/core")
-        assert dylib_err.contains("entry:") && dylib_err.contains("blood build <entry>") && dylib_err.contains("core.main")
+        assert dylib_err.contains("entry:") && dylib_err.contains("luceX build <entry>") && dylib_err.contains("core.main")
         // Explicit entry overrides Package.entry (even in workspace root or package without entry).
         for dir in ["outer/ws/apps/tool", "outer/ws", "outer/ws/libs/core"] {
             assert ct_build_ok(mut mem, Command.Build { entry: "other.main", out: "", target: "x86_64-unknown-linux-gnu" }, dir) == ("other.main", "other")
@@ -1755,16 +1755,16 @@ test "drive cli: zero-arg build resolves Package.entry, subdirs, overrides, and 
         // Missing, empty, or whitespace entry refuses cleanly.
         for (dir, pkg) in [("outer/ws/libs/core", "core"), ("outer/ws/libs/blank", "blank"), ("outer/ws/libs/space", "space")] {
             let err = ct_build_err(mut mem, bare_linux, dir)
-            assert err.contains("entry:") && err.contains("blood build <entry>") && err.contains("$pkg.main")
+            assert err.contains("entry:") && err.contains("luceX build <entry>") && err.contains("$pkg.main")
         }
         // Workspace root and non-package subdir stop at workspace.blood (never climb to outer/package.blood).
         for dir in ["outer/ws", "outer/ws/docs"] {
             let err = ct_build_err(mut mem, bare_linux, dir)
-            assert err.contains("workspace.blood") && err.contains("package.blood") && err.contains("blood build <entry>") && !err.contains("outer.main")
+            assert err.contains("workspace.blood") && err.contains("package.blood") && err.contains("luceX build <entry>") && !err.contains("outer.main")
         }
         // No manifest at all.
         let empty_err = ct_build_err(mut mem, bare_linux, "empty")
-        assert empty_err.contains("package.blood") && empty_err.contains("blood build <entry>")
+        assert empty_err.contains("package.blood") && empty_err.contains("luceX build <entry>")
         // Malformed manifest reports its path instead of masking it.
         assert ct_build_err(mut mem, bare_linux, "outer/ws/bad").contains("bad/package.blood")
         // Real filesystem directory with workspace.blood under an outer package.blood.
@@ -1786,7 +1786,7 @@ test "drive cli: zero-arg build resolves Package.entry, subdirs, overrides, and 
         let ws_rep = provide { std.sys.SystemFs, std.sys.SystemProcess } {
             qv2_run(ws_inv, "$tmp/parent/ws", mut lib, id, mut prof)?
         }
-        assert ws_rep.code == 2u8 && ws_rep.text.contains("workspace.blood") && ws_rep.text.contains("blood build <entry>")
+        assert ws_rep.code == 2u8 && ws_rep.text.contains("workspace.blood") && ws_rep.text.contains("luceX build <entry>")
     }
 }
 
@@ -2420,7 +2420,7 @@ test "drive cli: structured JSON errors, verb-scoped usage, and --format=json ea
         assert fj.code == 2u8 && fj.text.contains("\"error\":\"unknown_flag\"") && fj.text.contains("\"verb\":\"check\"")
 
         let ft = drive_run_default(mut disk, ["--json", "--format=tty", "check", "--bogus"], "st", id.clone())
-        assert ft.code == 2u8 && ft.text.starts_with("unknown flag '--bogus'\nusage: blood check")
+        assert ft.code == 2u8 && ft.text.starts_with("unknown flag '--bogus'\nusage: luceX check")
         assert !ft.text.contains("statistical benchmark")
 
         let pv = drive_run_default(mut disk, ["--bogus", "test", "--json"], "st", id.clone())
@@ -2467,9 +2467,9 @@ test "drive cli: toolchain and update JSON wrap output with ok, verb, code, outp
     provide { std.os.Libc } {
         let disk = blood.drive_core.mem_files()
         let id = blood.emit.BinaryIdentity.from_hash(ct_gc_hash(510), "")?
-        let tc_usage = "usage: blood toolchain install <ver> | list | default <ver> | use <ver>\n"
+        let tc_usage = "usage: luceX toolchain install <ver> | list | default <ver> | use <ver>\n"
         let tc_tty = drive_run_default(mut disk, ["toolchain"], "st", id.clone())
-        assert tc_tty.code == 2u8 && tc_tty.text.contains("usage: blood toolchain")
+        assert tc_tty.code == 2u8 && tc_tty.text.contains("usage: luceX toolchain")
         let tc = drive_run_default(mut disk, ["toolchain", "--json"], "st", id.clone())
         assert tc.code == 2u8 && ct_valid_json(tc.text)
         let tc_row = std.json.decode<CommandOutputProbe>(tc.text)?
@@ -2564,7 +2564,7 @@ test "drive cli: only update --check exit 1 is a non-error status and records no
     assert zero_tel.faults.len() == 0u64
 }
 
-test "blood update --check exit 1 stays a stdout non-error answer and logs no update_failed fault" {
+test "luceX update --check exit 1 stays a stdout non-error answer and logs no update_failed fault" {
     if std.os.target() is .Windows || std.os.target() is .Wasm { return }
     provide { std.os.Libc } {
         let prev_path = cliu_env_var("PATH")

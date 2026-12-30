@@ -186,7 +186,7 @@ test "skill drift: --help-all lists every verb, --help the everyday verbs, neith
     let all = cli_help_all()
     for verb in live_verbs() { assert sd_has_token(all, verb) }
     // Check top-level `blood <verb>` entries so retired words in subcommand descriptions pass.
-    for verb in ["edit", "status", "forge", "key", "daemon"] { assert !sd_has_token(all, "blood $verb") }
+    for verb in ["edit", "status", "forge", "key", "daemon"] { assert !sd_has_token(all, "luceX $verb") }
     assert !all.contains("hub-serve")
     let usage = cli_usage()
     for ev in EVERYDAY_VERBS { assert sd_has_token(usage, ev.verb) }
@@ -683,7 +683,7 @@ priv fn sd_stale_verb_in_span(span: str) -> str {
                 while w < tok.len() && sd_word_byte(tok.byte(w)) { w = w + 1u64 }
                 let verb: str = tok[0u64..w].clone()
                 if verb != "" && verb != "help" && verb_spec(verb) is Option.None {
-                    return "blood $verb"
+                    return "luceX $verb"
                 }
                 state = SdSpanState.InArgs
             }
@@ -718,31 +718,31 @@ priv fn sd_is_test_source(path: str) -> bool {
 
 test "skill drift: the stale-hint matcher flags dead verbs and Avoid syntax, including behind flags or retired strings" {
     assert sd_stale_hint("or run `blood hole FILE[:LINE]` for its type") == "blood hole"
-    assert sd_stale_hint("or run `blood --json hole FILE` for its type") == "blood hole"
-    assert sd_stale_hint("or run `blood --frozen --db /tmp/s hole FILE`") == "blood hole"
-    assert sd_stale_hint("or run `blood check && blood --json dead`") == "blood dead"
+    assert sd_stale_hint("or run `luceX --json hole FILE` for its type") == "blood hole"
+    assert sd_stale_hint("or run `luceX --frozen --db /tmp/s hole FILE`") == "blood hole"
+    assert sd_stale_hint("or run `luceX check && luceX --json dead`") == "blood dead"
     assert sd_stale_hint("<!-- removed --> Run `blood hole`") == "blood hole"
     assert sd_stale_hint("<!-- removed --> Run `blood hole` <!-- note -->") == "blood hole"
     assert sd_stale_hint("<!-- `blood hole` was removed -->") == ""
-    assert sd_stale_hint("or run `blood --version && blood dead`") == "blood dead"
-    assert sd_stale_hint("or run `blood --help; blood dead`") == "blood dead"
-    assert sd_stale_hint("or run `blood --json && blood dead`") == "blood dead"
+    assert sd_stale_hint("or run `luceX --version && blood dead`") == "blood dead"
+    assert sd_stale_hint("or run `luceX --help; blood dead`") == "blood dead"
+    assert sd_stale_hint("or run `luceX --json && blood dead`") == "blood dead"
     assert sd_stale_hint("or run `cd app && blood dead`") == "blood dead"
-    assert sd_stale_hint("or run `blood --db \"/tmp/my store\" hole`") == "blood hole"
-    assert sd_stale_hint("or run `blood --db \"/tmp/my store\" check`") == ""
-    assert sd_stale_hint("or run `blood --db '/tmp/my store' check`") == ""
-    assert sd_stale_hint("or run `blood --db=\"/tmp/my store\" check`") == ""
+    assert sd_stale_hint("or run `luceX --db \"/tmp/my store\" hole`") == "blood hole"
+    assert sd_stale_hint("or run `luceX --db \"/tmp/my store\" check`") == ""
+    assert sd_stale_hint("or run `luceX --db '/tmp/my store' check`") == ""
+    assert sd_stale_hint("or run `luceX --db=\"/tmp/my store\" check`") == ""
     assert sd_stale_hint("write `provide { S: L }`, where `L` is declared `layer L for S`") == "{ S: L }"
     assert sd_stale_hint("(or `provide { S: MyLayer } { ... }`)") == ": MyLayer }"
     assert sd_stale_hint("str and slices use .len (field), not .len()") == ".len (field)"
     assert sd_stale_hint("`region` becomes an `Arena` block") == "`region` becomes an"
     assert sd_stale_hint("`.copy()` is retired: write `provide { S: L }`") == "{ S: L }"
-    assert sd_stale_hint("priv const H: str = \"this verb was retired: run `blood --json hole FILE`\"") == "blood hole"
+    assert sd_stale_hint("priv const H: str = \"this verb was retired: run `luceX --json hole FILE`\"") == "blood hole"
     assert sd_stale_hint("`.copy()` is retired: write `.clone()` to duplicate the value") == ""
-    assert sd_stale_hint("write the value, or run `blood check FILE`") == ""
-    assert sd_stale_hint("`blood --json check` and `blood --db DIR test` and `blood check && blood test`") == ""
+    assert sd_stale_hint("write the value, or run `luceX check FILE`") == ""
+    assert sd_stale_hint("`luceX --json check` and `luceX --db DIR test` and `luceX check && luceX test`") == ""
     assert sd_stale_hint("write `provide { S = L }`, where `L` is declared `layer L: S`") == ""
-    assert sd_stale_hint("`blood --help` and `blood help` and `blood.Code`") == ""
+    assert sd_stale_hint("`luceX --help` and `luceX help` and `blood.Code`") == ""
     assert sd_stale_hint("run `blood key`") == "blood key"
     assert sd_stale_hint("name a service or a service bundle") == "service bundle"
     assert sd_stale_hint("`needs` names a service, never a layer") == "never a layer"
@@ -1496,7 +1496,7 @@ test "skill drift: SKILL.md install snippet aborts safely on failure" {
         let skill_script = sd_install_block(sd_page(SD_SKILL)?)
         assert skill_script != ""
         assert !skill_script.contains(") &&")
-        assert !skill_script.contains("&& blood --version")
+        assert !skill_script.contains("&& luceX --version")
         assert skill_script.contains("cd -- \"$$tmp\" || exit 1")
         assert skill_script.contains(") || exit 1")
         assert skill_script.contains("); [ $$? -eq 0 ] && export PATH=\"$$HOME/.local/blood:$$PATH\" && \"$$HOME/.local/blood/blood\" --version")
@@ -1923,7 +1923,7 @@ test "skill drift: SKILL.md package index lists every public top-level pkg" {
         let section = sd_section_by_prefix(skill, "## Already Exists")
         assert section != ""
         assert section.contains("references/packages.md")
-        assert section.contains("blood pkg add <name>")
+        assert section.contains("luceX pkg add <name>")
         let catalog = sd_packages_md_names(sd_page(SD_PACKAGES)?)
         let seen_cat: Vec<str> = []
         let top_count: u64 = 0u64

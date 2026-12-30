@@ -38,16 +38,16 @@ test "read_display_path resolves cached external files and formats absent ones c
 
         // Absent cached file and unresolved cache emit distinct labels without nested `<>` or `:`.
         let miss_b = read_display_path(.Some(cache.clone()), "$prefix/$hex_b/lib.blood", mut memo)
-        assert miss_b == "<cached pkg fedcba987654/lib.blood; use blood show NAME>"
+        assert miss_b == "<cached pkg fedcba987654/lib.blood; use luceX show NAME>"
         let no_cache_a = read_display_path_one(.None, "$prefix/$hex_a/lib.blood")
-        assert no_cache_a == "<cached pkg 0123456789ab/lib.blood; use blood show NAME>"
+        assert no_cache_a == "<cached pkg 0123456789ab/lib.blood; use luceX show NAME>"
         assert no_cache_a != miss_b
         let root_only = read_display_path_one(.None, "$prefix/$hex_a")
-        assert root_only == "<cached pkg 0123456789ab; use blood show NAME>"
+        assert root_only == "<cached pkg 0123456789ab; use luceX show NAME>"
         assert read_display_path_one(.Some(cache.clone()), "$prefix/$hex_a") == dir_a
         // A directory at an inner file path is not a regular file, so emit the virtual label.
         std.sys.Fs.make_dir_all(std.path.join_in(flavor, dir_a, "sub.blood"))?
-        assert read_display_path_one(.Some(cache.clone()), "$prefix/$hex_a/sub.blood") == "<cached pkg 0123456789ab/sub.blood; use blood show NAME>"
+        assert read_display_path_one(.Some(cache.clone()), "$prefix/$hex_a/sub.blood") == "<cached pkg 0123456789ab/sub.blood; use luceX show NAME>"
         // Inverse maps absolute cache paths back to canonical virtual store keys only.
         assert read_store_path(.Some(cache.clone()), real_a) == .Some("$prefix/$hex_a/lib.blood")
         assert read_store_path(.Some(cache.clone()), "$dir_a/") == .Some("$prefix/$hex_a")
@@ -57,7 +57,7 @@ test "read_display_path resolves cached external files and formats absent ones c
     }
 }
 
-test "blood map and show print resolved cache paths for fetched external dependencies" {
+test "luceX map and show print resolved cache paths for fetched external dependencies" {
     if std.os.target() is .Windows | .Wasm { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         let dir = blood.drive_core.scratch_work_dir("read-map-ext-path")?

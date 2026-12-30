@@ -334,7 +334,7 @@ test "cached package trees refuse nested package directories" {
         assert dirfd_why == path_why
 
         let cache_why: str = try { let _ = pkg_cached(cache, hash)?; "" } catch { PkgFault { why } => why }
-        assert cache_why.starts_with(path_why) && cache_why.contains("run blood pkg fetch")
+        assert cache_why.starts_with(path_why) && cache_why.contains("run luceX pkg fetch")
     }
 }
 
@@ -1015,7 +1015,7 @@ test "pkg_cached_status returns Missing only on initial absent root and keeps fa
         std.sys.Fs.make_dir_all("$cached/sub")?
         std.sys.Fs.write("$cached/sub/package.blood", std.bytes.of_str("Package { name: \"sub\" }\n"))?
         let nested_why = try { let _ = pkg_cached_status(cache, hash)?; "" } catch { PkgFault { why } => why }
-        assert nested_why.contains("run blood pkg fetch")
+        assert nested_why.contains("run luceX pkg fetch")
 
         if !(std.os.target() is .Windows | .Wasm) {
             // Scanning an already-opened root descriptor still reports the fault even after the

@@ -322,8 +322,8 @@ pub const UNTYPED_REPEAT_NEUTRAL_CHAR_MSG: str = "the character literal has no t
 /// which it then names.
 pub fn diag_fix(d: Diag) -> str {
     match d.code {
-        Code.StoreError => fix_unless_site(d, "the store refused a read or write: retry, and if it repeats run `blood load .` to rebuild the store from source")
-        Code.InternalError => fix_unless_site(d, "a compiler invariant broke, not your program: report it with this definition (`blood check <symbol>` shows it alone), and leave the line itself alone")
+        Code.StoreError => fix_unless_site(d, "the store refused a read or write: retry, and if it repeats run `luceX load .` to rebuild the store from source")
+        Code.InternalError => fix_unless_site(d, "a compiler invariant broke, not your program: report it with this definition (`luceX check <symbol>` shows it alone), and leave the line itself alone")
         Code.UnsupportedDefKind => fix_unless_site(d, "that definition kind cannot stand here: use a `fn`, `const`, `type` or `layer` (a `test` is not callable, and `needs` lives on a `fn` or a layer op)")
         Code.UnsupportedType => fix_unless_word(d, "this position cannot take that type: use a scalar, a `struct` or `enum`, `[T]`, `Vec<T>`, `buf` or `str`, or move the value into a `struct` that holds it")
         .UnsupportedPattern => fix_unless_word(d, "this pattern can't be used here. `x is .Some(_)` tests without taking the value. To use the value, write `if x is .Some(v) { .. }` or `if x is .A(v) | .B(v) { .. }` (every alternative must bind the same names). A float has no pattern: compare it with `==` or `<`")
@@ -402,14 +402,14 @@ pub fn diag_fix(d: Diag) -> str {
         Code.TraitImpl => fix_unless_site(d, "no `impl` of the required trait for this type: `@derive(Eq, Hash, Ord, Show)` on the type, or write `impl Trait for T { .. }`")
         Code.DeriveAttr => fix_unless_site(d, "the deriver refused this `@derive`: read its message (usually a field the derive cannot handle), then drop that derive or write the `impl` by hand")
         Code.TypeArgument => fix_word_or_site(d, "the call's type arguments are missing or ambiguous: write them at the call (`f<u64>(x)`), or annotate the value's type")
-        Code.DotCall => fix_unless_site(d, "no companion or trait provides this `.method()`: inspect exports with `blood map --sig`, or call it as a free fn (`std.text.trim(s)`)")
+        Code.DotCall => fix_unless_site(d, "no companion or trait provides this `.method()`: inspect exports with `luceX map --sig`, or call it as a free fn (`std.text.trim(s)`)")
         .SecondClassClosure => fix_unless_site(d, "a parameter written `T -> R` can only be called, or passed on to another one. To store or return it, declare the parameter itself as `fn(T) -> R`: callers can then pass only functions and closures with no captures, `needs` or `fails`")
         Code.ExternSignature => fix_unless_site(d, "an `extern` declaration the ABI refuses: match the C shape exactly (scalars and pointers, no callbacks or structs by value), and mark the binding `shareable extern service` only if its C functions are thread-safe")
         Code.RefutableLet => fix_unless_site(d, "this `let` pattern can miss: add `else { .. }` (`let .Some(v) = x else { return }`), or use `match`")
         Code.LetElseFallsThrough => fix_unless_site(d, "a `let .. else` block must diverge: end it in `fail`, `return`, `break` or `continue`")
         Code.UnboundName => fix_unless_site(d, "nothing declares this name: fix the spelling, or write it by its full path (`std.x.y`); a `priv` item is visible only in its own file or same-namespace sibling files in the same package")
         Code.UnclosedDelimiter => fix_unless_site(d, "a `(`, `[` or `{` has no partner: close it; the caret is where the parser ran out of openers")
-        Code.OldSyntax => fix_unless_site(d, "a form Blood replaced: `as` becomes a conversion (`.to_u64()`), `inout` becomes `mut`, `region { .. }` becomes `provide { std.mem.Arena } { .. }`; write the form the message names, or see `blood rewrite --list` and `blood guide upgrading`")
+        Code.OldSyntax => fix_unless_site(d, "a form Blood replaced: `as` becomes a conversion (`.to_u64()`), `inout` becomes `mut`, `region { .. }` becomes `provide { std.mem.Arena } { .. }`; write the form the message names, or see `luceX rewrite --list` and `luceX guide upgrading`")
         Code.UnterminatedString => fix_unless_site(d, "a string literal has no closing quote: close it on this line, and escape an inner quote as a backslash (`\\`)")
         Code.DuplicateDefinition => fix_unless_site(d, "one name is declared twice in this scope: rename one, or make it a method (`fn T.name`) so the two names differ")
         Code.NotBuiltYet => fix_unless_site(d, "this construct parses but is not implemented: use the shape the message names, or move the work into a `fn` the compiler can lower")
@@ -434,7 +434,7 @@ pub fn diag_fix(d: Diag) -> str {
         Code.MissingRuntime => fix_unless_site(d, "the module calls a runtime helper the link could not find: write the definition as a `fn` in a `.blood` file the build loads, or stop calling that intrinsic")
         Code.Emit => fix_unless_site(d, "the build could not emit or link: read the item and message — fill the named body gap, rename the duplicated `fn`, or fix the C the item names")
         Code.ManifestRefused => fix_unless_site(d, "this package's `package.blood` could not be read or is malformed: fix the item it names (its `name`, `caps`, `entry` or `deps`)")
-        Code.TypedHole => fix_unless_site(d, "a typed hole was reached: write the value it stands for, or run `blood check FILE` for its expected type and in-scope locals")
+        Code.TypedHole => fix_unless_site(d, "a typed hole was reached: write the value it stands for, or run `luceX check FILE` for its expected type and in-scope locals")
         Code.InvalidCopy => fix_word_or_site(d, "a `@derive(Copy)` struct or enum has a field that can never copy (`str`, `Vec`, a view, a closure or a `linear` handle): drop `Copy` from the derive, or change the field")
         Code.OrphanImpl => fix_unless_site(d, "this `impl` defines neither the trait nor a local head type: move it into the trait's or type's package, or wrap the foreign type in a local `struct`")
         Code.OverlappingImpl => fix_unless_site(d, "two `impl`s of one trait have unifiable `Self` types: narrow one to a concrete head (`impl Trait for Pair<u64>`), or delete it")
@@ -515,7 +515,7 @@ priv fn fix_word_or_site(d: Diag, move hint: str) -> str {
     if last != "" { last.clone() } else { fix_unless_site(d, move hint) }
 }
 
-priv const ARITY_RULE: str = "match the signature — a parameter's default (`= value`) counts only if `blood check` accepts it"
+priv const ARITY_RULE: str = "match the signature — a parameter's default (`= value`) counts only if `luceX check` accepts it"
 
 /// Expected and actual argument counts when the refusing site attached both `Num` args, keeping
 /// any trailing site `Word` (such as a refinement crossing's one-value message).

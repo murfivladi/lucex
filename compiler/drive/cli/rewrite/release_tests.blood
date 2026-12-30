@@ -29,7 +29,7 @@ priv fn run_to(
 test "rewrite --to CLI parses valid forms and rejects invalid versions and combinations" {
     let help = verb_help("rewrite")
     assert help.contains("--to VERSION") && help.contains("--from VERSION") && help.contains("bridge")
-    assert help.contains("blood guide upgrading")
+    assert help.contains("luceX guide upgrading")
 
     let p1 = parse_rewrite_args(["rewrite", "--to", "0.0.24"])
     assert p1 is .Ok(CliInvocation { cmd: .Rewrite { target: .To { version: v1, from: .None }, .. }, .. }) && v1 == "0.0.24"

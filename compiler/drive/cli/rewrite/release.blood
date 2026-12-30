@@ -614,7 +614,7 @@ priv fn prepare_release_rewrite(
     if blood.drive_core.lock_later(req_to_sv, cur_sv) {
         return .Err((
             "usage",
-            "target version $req_to is newer than this compiler (${opts.current_version}); run `blood update` (or `blood toolchain install $req_to` with BLOOD_TOOLCHAIN=$req_to)",
+            "target version $req_to is newer than this compiler (${opts.current_version}); run `luceX update` (or `luceX toolchain install $req_to` with BLOOD_TOOLCHAIN=$req_to)",
             2,
         ))
     }
@@ -712,7 +712,7 @@ priv fn prepare_release_rewrite(
                 if !outer_ok {
                     return .Err((
                         "manifest_failed",
-                        "`$manifest_rel` is owned by an enclosing workspace; run `blood rewrite --to` from the workspace root",
+                        "`$manifest_rel` is owned by an enclosing workspace; run `luceX rewrite --to` from the workspace root",
                         2,
                     ))
                 }
@@ -776,7 +776,7 @@ priv fn resolve_deferred_pin(
         if edit.rel == pp.rel {
             if edit.base != pp.base {
                 return .Err(rewrite_error(
-                    "stale_file", "`${pp.rel}` changed during rewrite; re-run `blood rewrite`", fmt, 1,
+                    "stale_file", "`${pp.rel}` changed during rewrite; re-run `luceX rewrite`", fmt, 1,
                 ))
             }
             src = edit.next.clone()

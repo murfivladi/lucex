@@ -10,8 +10,8 @@ priv fn upstream_callee(label: str) -> bool { label.starts_with("std.") || label
 /// so the next command checks the callee itself (an unedited std body refused under its
 /// own fault surfaced only as `needs callee` at every caller).
 pub fn callee_cause_text(label: str) -> str {
-    if upstream_callee(label) { "an upstream definition rejected by its own body — one fix there unblocks every caller (blood check $label)" }
-    else { "rejected before this edit — every caller only waits on it (blood check $label)" }
+    if upstream_callee(label) { "an upstream definition rejected by its own body — one fix there unblocks every caller (luceX check $label)" }
+    else { "rejected before this edit — every caller only waits on it (luceX check $label)" }
 }
 
 /// The cause line a `needs callee` fault prints under itself; every other fault prints none.

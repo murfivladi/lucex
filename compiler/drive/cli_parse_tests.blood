@@ -25,7 +25,7 @@ test "cli_parse: the retired V1 store verbs are unknown; kept verbs keep their i
     }
 }
 
-test "cli_parse: blood test parses --timeout SEC as its run default and TEST=SEC as one test's budget" {
+test "cli_parse: luceX test parses --timeout SEC as its run default and TEST=SEC as one test's budget" {
     let a = pa(["test", "src/a_tests.blood", "--timeout", "5"])?
     match a.cmd {
         Command.Test { req: TestRequest { timeout, .. } } => {
@@ -192,7 +192,7 @@ test "cli_parse: repeated value flags keep order and allocate linearly" {
     if std.perf.steps() == 0u64 { assert a_large <= a_small * 5u64 && a_large < 20_000u64 }
 }
 
-test "cli_parse: blood bench parses defaults, flags, targets, and requires compiler identity" {
+test "cli_parse: luceX bench parses defaults, flags, targets, and requires compiler identity" {
     assert verb_identity("bench")
     let def_inv = pa(["bench"])?
     match def_inv.cmd {
@@ -225,7 +225,7 @@ test "cli_parse: blood bench parses defaults, flags, targets, and requires compi
     }
 }
 
-test "cli_parse: blood bench rejects invalid numeric bounds and unknown flags" {
+test "cli_parse: luceX bench rejects invalid numeric bounds and unknown flags" {
     for bad in ["0", "abc", "-1"] {
         assert try { pa(["bench", "--samples", bad.clone()])?; false } catch { e => e is CliError.BadOperand { .. } }
     }
@@ -241,7 +241,7 @@ test "cli_parse: blood bench rejects invalid numeric bounds and unknown flags" {
     assert try { pa(["load", ".", "--hw"])?; false } catch { e => e is CliError.UnknownFlag { .. } }
 }
 
-test "cli_parse: blood bench parses --compare, --save, --sums, and --twin and rejects --against/--vs" {
+test "cli_parse: luceX bench parses --compare, --save, --sums, and --twin and rejects --against/--vs" {
     let inv = pa([
         "bench", "--save", "main", "--compare", "prev.jsonl", "--sums", "bench/bvr/sums.tsv", "--twin", "/tmp/twin",
         "bench/bvr/suite.blood",
@@ -343,7 +343,7 @@ test "cli_parse: check parses targets and rejects removed --why-rechecked" {
 
 priv fn assert_retired_parse(argv: Vec<str>, expected_verb: str) {
     let Option.Some(hint) = retired_verb_hint(expected_verb) else { assert false; return }
-    let expected = "`blood $expected_verb` is retired; $hint"
+    let expected = "`luceX $expected_verb` is retired; $hint"
     let matched = try {
         let _ = pa(argv)?
         false
@@ -685,7 +685,7 @@ test "cli_parse: build --cdylib --emit-header, --emit-ir, --std-store and profil
     assert try { let _ = pa(["profile", "a.blood", "b.blood"])?; false } catch { e => e is CliError.ExtraOperand { .. } }
     assert cli_help_all().contains("--emit-header")
     assert has_flag_token(cli_help_all(), "--emit")
-    assert !has_flag_token(help_line_for_verb(cli_help_all(), "  blood build"), "--staticlib")
+    assert !has_flag_token(help_line_for_verb(cli_help_all(), "  luceX build"), "--staticlib")
 }
 
 test "cli_parse: --emit-header rejects missing or flag-like next token while keeping inline, dash, and prefixed paths" {
@@ -741,10 +741,10 @@ test "cli_parse: guide accepts optional non-empty topic, rejects empty topic and
     assert pa(["guide", "overview"])?.cmd is Command.Guide { topic: "overview" }
     assert pa(["guide", "list"])?.cmd is Command.Guide { topic: "list" }
     assert pa(["guide", "ownership"])?.cmd is Command.Guide { topic: "ownership" }
-    assert cli_usage().contains("blood guide list")
-    assert cli_usage().contains("blood rewrite --to VERSION")
-    assert cli_usage().contains("blood guide upgrading")
-    assert verb_help("rewrite").contains("blood guide upgrading")
+    assert cli_usage().contains("luceX guide list")
+    assert cli_usage().contains("luceX rewrite --to VERSION")
+    assert cli_usage().contains("luceX guide upgrading")
+    assert verb_help("rewrite").contains("luceX guide upgrading")
     assert try { let _ = pa(["guide", ""])?; false } catch {
         CliError.BadOperand { verb: "guide", arg: "", want } => want.contains("'overview'") && want.contains("std") && want.contains("list")
         _ => ?
@@ -802,10 +802,10 @@ test "cli_parse: map --file outline and show --sig multi-symbol parse cleanly" {
     assert try { let _ = pa(["build-std-store", "."])?; false } catch { e => e is CliError.UnknownCommand { verb: "build-std-store" } }
 }
 
-test "cli_parse: blood <verb> -h prints that verb's synopsis, never the everyday screen" {
+test "cli_parse: luceX <verb> -h prints that verb's synopsis, never the everyday screen" {
     let spec = verb_spec("show") ?? fail NotFound {}
     let help = verb_help("show")
-    assert help.starts_with("usage: blood show ")
+    assert help.starts_with("usage: luceX show ")
     assert help.contains(spec.args_help)
     assert !help.contains("profile    1-screen")
     assert try { let _ = pa(["show", "-h"])?; false } catch {
@@ -817,7 +817,7 @@ test "cli_parse: blood <verb> -h prints that verb's synopsis, never the everyday
         _ => ?
     }
     let text = render_cli_error(CliError.VerbHelpRequested { verb: "test" })
-    assert text.contains("usage: blood test") && !text.contains("bench      statistical")
+    assert text.contains("usage: luceX test") && !text.contains("bench      statistical")
     assert try { let _ = pa(["help", "--all"])?; false } catch { e => e is CliError.HelpAllRequested }
     assert cli_usage().split("\n").len() <= 19
 }
@@ -946,7 +946,7 @@ test "cli_parse: the --help more: footer names only real verbs" {
     }
 }
 
-test "cli_parse: blood map routes a bare relative dir and a *.blood glob to paths, and --kind scopes defs" {
+test "cli_parse: luceX map routes a bare relative dir and a *.blood glob to paths, and --kind scopes defs" {
     // A bare relative directory with no trailing slash is a location, not a symbol pattern.
     match pa(["map", "compiler/drive"])?.cmd {
         Command.Query { cmd: QueryCmd.Map { req: MapRequest { paths, .. } } } => assert paths == ["compiler/drive"]
@@ -981,7 +981,7 @@ test "cli_parse: blood map routes a bare relative dir and a *.blood glob to path
     }
 }
 
-test "cli_parse: blood toolchain parses subcommands with StorePolicy.NoStore" {
+test "cli_parse: luceX toolchain parses subcommands with StorePolicy.NoStore" {
     assert pa(["toolchain", "list"])?.cmd is Command.Toolchain { args } && args == ["list"]
     assert pa(["toolchain", "install", "0.0.16"])?.cmd is Command.Toolchain { args } && args == ["install", "0.0.16"]
     assert pa(["toolchain", "default", "0.0.16"])?.cmd is Command.Toolchain { args } && args == ["default", "0.0.16"]
@@ -989,7 +989,7 @@ test "cli_parse: blood toolchain parses subcommands with StorePolicy.NoStore" {
     assert verb_store_policy("toolchain") is StorePolicy.NoStore && !verb_identity("toolchain") && retired_verb_hint("toolchain") is Option.None
 }
 
-test "cli_parse: blood lsp accepts --stdio, is NoStore, rejects positionals and --json" {
+test "cli_parse: luceX lsp accepts --stdio, is NoStore, rejects positionals and --json" {
     assert pa(["lsp"])?.cmd is Command.Lsp
     assert pa(["lsp", "--stdio"])?.cmd is Command.Lsp
     assert (try pa(["lsp", "--stdio", "extra"])) is Result.Err { .. }
@@ -1538,7 +1538,7 @@ test "cli_parse: removed placeholder flags are absent from help and fail with Un
     let usage = cli_usage()
     let all = cli_help_all()
     for i in 0..VERB_SPECS.len() {
-        assert help_line_for_verb(all, "  blood ${VERB_SPECS[i].verb}") != ""
+        assert help_line_for_verb(all, "  luceX ${VERB_SPECS[i].verb}") != ""
     }
 
     // All 6 removed verb-local placeholder flags plus their 2 companion modifiers fail with UnknownFlag.
@@ -1553,7 +1553,7 @@ test "cli_parse: removed placeholder flags are absent from help and fail with Un
     ]
     for (verb, flag, argv) in removed_cases {
         assert !has_flag_token(verb_help(verb), flag)
-        assert !has_flag_token(help_line_for_verb(all, "  blood $verb"), flag)
+        assert !has_flag_token(help_line_for_verb(all, "  luceX $verb"), flag)
         assert !has_flag_token(help_line_for_verb(usage, "  $verb"), flag)
         assert try { let _ = pa(argv)?; false } catch { e => e is CliError.UnknownFlag { flag: got } && got == flag }
     }
@@ -1903,7 +1903,7 @@ test "cli_parse: lint -h is lint's own synopsis, and a refusal that names its fl
         assert try { let _ = pa(["lint", "--fix", flag.clone(), "src/a.blood"])?; false } catch { e => e is CliError.VerbHelpRequested { verb } && verb == "lint" }
     }
     let help = render_cli_error(CliError.VerbHelpRequested { verb: "lint" })
-    assert help.starts_with("usage: blood lint ") && help.contains("--dry-run")
+    assert help.starts_with("usage: luceX lint ") && help.contains("--dry-run")
 
     let dry = try { let _ = pa(["lint", "--dry-run"])?; "" } catch { e => render_cli_error(e) }
     assert dry.starts_with("lint: --dry-run requires --fix\n")
@@ -1939,7 +1939,7 @@ test "cli_parse: a rejected value that looks like a flag still reads 'wants ...,
     assert try { let _ = pa(["lint", "--dry-run"])?; false } catch { e => e is CliError.BadOperand { arg: "--dry-run", refusal: true, .. } }
 }
 
-test "cli_parse: blood test --slowest requires a positive integer and rejects --list and --last" {
+test "cli_parse: luceX test --slowest requires a positive integer and rejects --list and --last" {
     match pa(["test"])?.cmd {
         Command.Test { req } => assert req.slowest == 0u64
         _ => assert false
@@ -2164,7 +2164,7 @@ test "cli_parse: profile requires one non-empty ENTRY before -- and forwards pos
     }
 }
 
-test "cli_parse: blood test supports repeatable -k, --exact, bare --seeds N, and -x/--fail-fast" {
+test "cli_parse: luceX test supports repeatable -k, --exact, bare --seeds N, and -x/--fail-fast" {
     let help = verb_help("test")
     assert help.contains("--exact") && help.contains("-x") && help.contains("--fail-fast") && help.contains("--seeds N|START:COUNT")
 
@@ -2250,7 +2250,7 @@ test "cli_parse: blood test supports repeatable -k, --exact, bare --seeds N, and
     }
 }
 
-test "cli_parse: blood test accepts repeated post-verb global flags with last wins" {
+test "cli_parse: luceX test accepts repeated post-verb global flags with last wins" {
     // Globals follow FlagArity.LastWins on `test`, matching pre-verb parsing and every other verb.
     assert pa(["test", "--format=json", "--format=tty"])?.format is blood.diag.RenderFormat.Tty
     assert pa(["test", "--format", "json", "--format", "compact"])?.format is blood.diag.RenderFormat.Compact
@@ -2350,7 +2350,7 @@ test "cli_parse: pkg Phase 0.5 subcommands, flags, --frozen refusal, and blood a
     assert retired_verb_hint("add") is Option.None
 
     let add_err = try { let _ = pa(["add", "http"])?; "" } catch { e => render_cli_error(e) }
-    assert add_err.contains("unknown command 'add'") && add_err.contains("did you mean 'blood pkg add'?")
+    assert add_err.contains("unknown command 'add'") && add_err.contains("did you mean 'luceX pkg add'?")
     let upg_err = try { let _ = pa(["upgrade"])?; false } catch { e => e is CliError.UnknownCommand { verb: "upgrade" } }
     assert upg_err
 
@@ -2467,7 +2467,7 @@ test "cli_parse: pkg Phase 0.5 subcommands, flags, --frozen refusal, and blood a
     assert try { let _ = pa(["pkg", "publish"])?; false } catch { e => e is CliError.BadOperand { verb: "pkg", arg: "publish", .. } }
 }
 
-test "cli_parse: blood test --tag and --skip-tag parse groups and reject invalid values or conflicts" {
+test "cli_parse: luceX test --tag and --skip-tag parse groups and reject invalid values or conflicts" {
     match pa(["test", "--tag", "smoke,fast", "--tag=net_1", "--skip-tag", "slow,flaky", "--skip-tag=wip", "-k", "foo"])?.cmd {
         Command.Test { req } => {
             assert req.tags == [["smoke", "fast"], ["net_1"]]
@@ -2576,7 +2576,7 @@ test "cli_parse: build --std-store rejects all other build-local flags and keeps
     }
 }
 
-test "cli_parse: blood help <verb> resolves VerbHelpRequested, rejects mixes/extras, and unknown verbs give hints" {
+test "cli_parse: luceX help <verb> resolves VerbHelpRequested, rejects mixes/extras, and unknown verbs give hints" {
     assert try { let _ = pa(["help", "build"])?; false } catch { e => e is CliError.VerbHelpRequested { verb } && verb == "build" }
     assert try { let _ = pa(["help", "run"])?; false } catch { e => e is CliError.VerbHelpRequested { verb } && verb == "run" }
     assert try { let _ = pa(["--json", "help", "test", "--no-color"])?; false } catch { e => e is CliError.VerbHelpRequested { verb } && verb == "test" }
@@ -2599,10 +2599,10 @@ test "cli_parse: blood help <verb> resolves VerbHelpRequested, rejects mixes/ext
     assert edit_msg.contains("is retired;")
 
     for row in [
-        ("init", "did you mean 'blood new'?"),
-        ("doc", "did you mean 'blood show --docs'?"),
+        ("init", "did you mean 'luceX new'?"),
+        ("doc", "did you mean 'luceX show --docs'?"),
         ("fmt", "formatting is not implemented yet"),
-        ("add", "did you mean 'blood pkg add'?"),
+        ("add", "did you mean 'luceX pkg add'?"),
     ] {
         assert verb_spec(row.0) is Option.None && retired_verb_hint(row.0) is Option.None
         let msg = try { let _ = pa([row.0.clone()])?; "" } catch { e => render_cli_error(e) }
@@ -2610,7 +2610,7 @@ test "cli_parse: blood help <verb> resolves VerbHelpRequested, rejects mixes/ext
     }
 }
 
-test "cli_parse: blood build --strip-blame parses on release builds and refuses --symbols, --dev, and --emit-ir" {
+test "cli_parse: luceX build --strip-blame parses on release builds and refuses --symbols, --dev, and --emit-ir" {
     assert !has_flag_token(verb_help("build"), "--strip-blame")
     assert !has_flag_token(cli_help_all(), "--strip-blame")
     assert pa(["build", "app.main"])?.cmd is Command.Build { strip_blame: false, symbols: false, dev: false, .. }
@@ -2630,7 +2630,7 @@ test "cli_parse: blood build --strip-blame parses on release builds and refuses 
     }
 }
 
-test "cli_parse: blood build --no-fallback parses on dev builds and refuses default, --release, and --emit-ir" {
+test "cli_parse: luceX build --no-fallback parses on dev builds and refuses default, --release, and --emit-ir" {
     assert !has_flag_token(verb_help("build"), "--no-fallback")
     assert !has_flag_token(cli_help_all(), "--no-fallback")
     assert pa(["build", "--dev", "app.main"])?.cmd is Command.Build { no_fallback: false, dev: true, .. }
@@ -2761,8 +2761,8 @@ test "cli_parse: build --emit selects output kind, conflicts with legacy flags, 
     // `--emit` and `--export-rt` are advertised; internal/legacy flags stay parsed but are hidden from build's help.
     let bh = verb_help("build")
     let all = cli_help_all()
-    let build_line = help_line_for_verb(all, "  blood build")
-    let build_usage = help_line_for_verb(bh, "usage: blood build")
+    let build_line = help_line_for_verb(all, "  luceX build")
+    let build_usage = help_line_for_verb(bh, "usage: luceX build")
     let build_flags = help_line_for_verb(bh, "flags:")
     assert has_flag_token(bh, "--emit") && has_flag_token(all, "--emit")
     assert bh.contains("--emit exe|dylib|cdylib|staticlib|ir") && all.contains("--emit exe|dylib|cdylib|staticlib|ir")
@@ -2821,7 +2821,7 @@ test "cli_parse: build --emit selects output kind, conflicts with legacy flags, 
     }
 }
 
-test "cli_parse: blood test --update parses and refuses incompatible flags" {
+test "cli_parse: luceX test --update parses and refuses incompatible flags" {
     assert verb_help("test").contains("--update")
     assert pa(["test", "app.t"])?.cmd is Command.Test { req: TestRequest { update: false, .. } }
     assert pa(["test", "--update", "app.t"])?.cmd is Command.Test { req: TestRequest { update: true, .. } }
@@ -3056,10 +3056,10 @@ test "cli_parse: --slot accepts valid names and refuses invalid names or incompa
 
 test "cli_parse: load help explains workspace root and keeps stage-only flag" {
     let help = verb_help("load")
-    assert help.starts_with("usage: blood load [--stage-only] DIR")
+    assert help.starts_with("usage: luceX load [--stage-only] DIR")
     assert help.contains("flags: --stage-only")
     assert help.contains("package or workspace root, not a workspace member directory")
-    assert help.contains("blood load .")
+    assert help.contains("luceX load .")
     assert !verb_help("check").contains("workspace root")
     assert !verb_help("check").contains("workspace member")
 }
@@ -3118,7 +3118,7 @@ test "cli_parse: --self-profile-trace=, --format=json scan, post-verb format ord
     let pub_msg = try { let _ = pa(["publish"])?; "" } catch { e => render_cli_error(e) }
     assert pub_msg.contains("no central registry")
     let pkg_pub = try { let _ = pa(["pkg", "publish"])?; "" } catch { e => render_cli_error(e) }
-    assert pkg_pub.contains("no central registry") && pkg_pub.contains("usage: blood pkg")
+    assert pkg_pub.contains("no central registry") && pkg_pub.contains("usage: luceX pkg")
 
     assert HELP_MORE_VERBS.contains("update") && HELP_MORE_VERBS.contains("lsp")
     assert !HELP_MORE_VERBS.contains("daemon")
@@ -3482,7 +3482,7 @@ test "cli_parse: lint --fix refuses --frozen unless --dry-run" {
     }
 }
 
-test "cli_parse: blood test --trials and --shrink-probes parse and refuse bad values or conflicts" {
+test "cli_parse: luceX test --trials and --shrink-probes parse and refuse bad values or conflicts" {
     let help = verb_help("test")
     assert help.contains("--trials") && help.contains("--shrink-probes")
     match pa(["test", "--trials", "1"])?.cmd {
@@ -3749,7 +3749,7 @@ test "cli_parse: perf_flag_takes_value matches GLOBAL_FLAGS and VERB_SPECS" {
     }
 }
 
-test "cli_parse: blood test --trace help documents TEST|TOKEN and switch requirement" {
+test "cli_parse: luceX test --trace help documents TEST|TOKEN and switch requirement" {
     let help = verb_help("test")
     let all = cli_help_all()
     assert help.contains("[--trace TEST|TOKEN]") && !help.contains("[--trace]")

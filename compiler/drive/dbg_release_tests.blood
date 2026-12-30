@@ -47,7 +47,7 @@ test "native_simulation: warn on a reachable deterministic race and replay on a 
         let (cold, warning) = build_capture_with_std(mut lib, id, db, root, .Json, cmd, "$dir/cold")?
         assert cold.code == 0
         assert warning.contains("warning[native_simulation]") && warning.contains("Tasks.Deterministic")
-        assert warning.contains("race") && warning.contains("blood test --engine vm")
+        assert warning.contains("race") && warning.contains("luceX test --engine vm")
         let (warm, replay) = build_capture_with_std(mut lib, id, db, root, .Json, cmd, "$dir/warm")?
         assert warm.code == 0 && !warm.text.contains("native_simulation")
         assert replay == warning
@@ -214,7 +214,7 @@ priv fn test_dbg_run_capture(mut disk: blood.drive_core.Disk, mut lib: QueryStd,
     (receipt, rendered, err_text)
 }
 
-test "dbg_in_release: blood test --release strips dbg, warns on direct and helper callers, and stays clean in dev and on clean picks" {
+test "dbg_in_release: luceX test --release strips dbg, warns on direct and helper callers, and stays clean in dev and on clean picks" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         if !(std.os.target() is .Linux | .MacOs) { return }
         let dir = std.os.temp_dir(sse_tmp(), "b2-test-dbg-rel")?
@@ -322,7 +322,7 @@ test "dbg_in_release: blood test --release strips dbg, warns on direct and helpe
     }
 }
 
-test "dbg_in_release: blood test --release emits no warning for user-defined dbg" {
+test "dbg_in_release: luceX test --release emits no warning for user-defined dbg" {
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess } {
         if !(std.os.target() is .Linux | .MacOs) { return }
         let dir = std.os.temp_dir(sse_tmp(), "b2-test-dbg-user")?

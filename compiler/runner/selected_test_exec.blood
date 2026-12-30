@@ -407,7 +407,7 @@ pub fn selected_rerun_flags(engine: TestEngine, guard: GuardMode, sanitizer: com
 /// Format a copy-pasteable `blood test <target_args> ...` rerun command using `selected_rerun_flags`.
 pub fn selected_rerun_cmd(target_args: str, engine: TestEngine, guard: GuardMode, sanitizer: compiler.Sanitizer) -> str {
     let flags = selected_rerun_flags(engine, guard, sanitizer)
-    if flags == "" { "blood test $target_args" } else { "blood test $target_args $flags" }
+    if flags == "" { "luceX test $target_args" } else { "luceX test $target_args $flags" }
 }
 
 /// Effective guard mode for `t` under `p` (monotonic merge of test and policy guard modes).
@@ -1831,11 +1831,11 @@ priv fn observe_failure(
     if !(t.abi.kind is .Single) {
         out.original = a.token
         let replay = if out.reduced != "" { sim_shell_arg(out.reduced) } else { sim_shell_arg(out.original) }
-        out.rerun = "blood test --replay $replay --engine vm"
+        out.rerun = "luceX test --replay $replay --engine vm"
     }
     if p.trace {
         if t.abi.kind is .Single {
-            out.rerun = "blood test ${sim_shell_arg(t.name)} --engine vm --trace"
+            out.rerun = "luceX test ${sim_shell_arg(t.name)} --engine vm --trace"
         } else {
             out.rerun.push(" --trace")
         }
@@ -1903,9 +1903,9 @@ fn vm_timeout(mut out: TestObservation, t: SelectedTest, p: TestPolicy, seed: u6
         // unset instead of emitting `--seeds 0:1`. `--trials` cannot combine with `--trace`.
         out.seed = .None
         if p.trace {
-            out.rerun = format_timeout_rerun_scoped("blood test ${sim_shell_arg(t.name)} --engine vm --trace", t.name, t.limit_ms)
+            out.rerun = format_timeout_rerun_scoped("luceX test ${sim_shell_arg(t.name)} --engine vm --trace", t.name, t.limit_ms)
         } else {
-            let cmd = "blood test ${selected_rerun_target(t)} --trials 1 --engine vm"
+            let cmd = "luceX test ${selected_rerun_target(t)} --trials 1 --engine vm"
             out.rerun = format_timeout_rerun_flag(cmd, t.name, t.limit_ms)
         }
         return
@@ -1918,10 +1918,10 @@ fn vm_timeout(mut out: TestObservation, t: SelectedTest, p: TestPolicy, seed: u6
     match p.source {
         .Replay(w) => {
             out.original = std.tape.replay_token(t.name, seed, w.draws)
-            out.rerun = format_timeout_rerun_scoped("blood test --replay ${sim_shell_arg(out.original)} --engine vm$tf", t.name, t.limit_ms)
+            out.rerun = format_timeout_rerun_scoped("luceX test --replay ${sim_shell_arg(out.original)} --engine vm$tf", t.name, t.limit_ms)
         }
         .Search(_) => {
-            let cmd = "blood test $target --fuzz ${out.ran} --engine vm$tf"
+            let cmd = "luceX test $target --fuzz ${out.ran} --engine vm$tf"
             out.rerun = format_timeout_rerun_scoped(cmd, t.name, t.limit_ms)
         }
         _ => {
@@ -2063,7 +2063,7 @@ priv fn observe_vm_cases_raw(
             if cutover {
                 out.stop = .Gap; out.seed = .Some(seed)
                 out.detail = "VM wall-clock cutover (${case_ms} ms)"
-                out.rerun = "blood test ${selected_rerun_target(t)} --engine native"
+                out.rerun = "luceX test ${selected_rerun_target(t)} --engine native"
                 return VmObserveOut { captured: .None }
             }
             vm_timeout(mut out, t, p, seed, prop_default && i == 0u64)
@@ -2145,7 +2145,7 @@ priv fn observe_vm_cases_raw(
         if !exact && end is .Failed | .Errored {
             out.stop = .Failed; out.stop_note = TestStopNote.UnconfirmedGuided; out.seed = .Some(seed)
             out.detail = "guided case failed; strict tape could not be confirmed"
-            out.rerun = "blood test ${selected_rerun_target(t)} --fuzz ${out.ran} --engine vm"
+            out.rerun = "luceX test ${selected_rerun_target(t)} --fuzz ${out.ran} --engine vm"
             if p.output { push_vm_stderr(mut out, fail_stderr) }
             return VmObserveOut { captured: attach, fail_stderr }
         }

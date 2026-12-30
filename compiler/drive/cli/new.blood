@@ -180,12 +180,12 @@ pub fn new_gitattributes() -> str {
 
 /// Generated `AGENTS.md` content (strictly UTF-8, LF): 3-line workflow pointer for coding agents.
 pub fn new_agents_md() -> str {
-    "This is a Blood package (`package.blood` + `.blood` files).\nRun `blood guide` for syntax/laws, `blood guide std` for typed stdlib signatures, and `blood guide list` for all topics.\nRun `blood check` and `blood test` after edits (both auto-sync disk).\n"
+    "This is a Blood package (`package.blood` + `.blood` files).\nRun `luceX guide` for syntax/laws, `luceX guide std` for typed stdlib signatures, and `luceX guide list` for all topics.\nRun `luceX check` and `luceX test` after edits (both auto-sync disk).\n"
 }
 
 /// Generated `AGENTS.md` content for a workspace (strictly UTF-8, LF): 3-line workflow pointer.
 pub fn new_workspace_agents_md() -> str {
-    "This is a Blood workspace (`workspace.blood` lists member packages).\nRun `blood guide` for syntax/laws, `blood guide std` for typed stdlib signatures, and `blood guide list` for all topics.\nRun `blood check` and `blood test` after edits (both auto-sync disk).\n"
+    "This is a Blood workspace (`workspace.blood` lists member packages).\nRun `luceX guide` for syntax/laws, `luceX guide std` for typed stdlib signatures, and `luceX guide list` for all topics.\nRun `luceX check` and `luceX test` after edits (both auto-sync disk).\n"
 }
 
 /// Strict bare-word byte allowlist for shell-safe unquoted paths:
@@ -246,19 +246,19 @@ priv fn new_step_rows(path: str, kind: NewKind, flavor: std.path.PathFlavor) -> 
     }
     match kind {
         .Bin => {
-            steps.push(blood.diag.NewStepRow { text: "blood check" })
-            steps.push(blood.diag.NewStepRow { text: "blood test" })
-            steps.push(blood.diag.NewStepRow { text: "blood run", note: "says hello" })
+            steps.push(blood.diag.NewStepRow { text: "luceX check" })
+            steps.push(blood.diag.NewStepRow { text: "luceX test" })
+            steps.push(blood.diag.NewStepRow { text: "luceX run", note: "says hello" })
         }
         .Lib => {
-            steps.push(blood.diag.NewStepRow { text: "blood check" })
-            steps.push(blood.diag.NewStepRow { text: "blood test" })
+            steps.push(blood.diag.NewStepRow { text: "luceX check" })
+            steps.push(blood.diag.NewStepRow { text: "luceX test" })
         }
         .Workspace => {
-            steps.push(blood.diag.NewStepRow { text: "blood new app" })
+            steps.push(blood.diag.NewStepRow { text: "luceX new app" })
             steps.push(blood.diag.NewStepRow { text: "# add \"app\" to members in workspace.blood", kind: .Comment })
-            steps.push(blood.diag.NewStepRow { text: "blood check" })
-            steps.push(blood.diag.NewStepRow { text: "blood test" })
+            steps.push(blood.diag.NewStepRow { text: "luceX check" })
+            steps.push(blood.diag.NewStepRow { text: "luceX test" })
         }
     }
     steps
@@ -275,17 +275,17 @@ priv fn new_format_next_steps(header: str, path: str, kind: NewKind, flavor: std
 /// OS-aware next-steps instructions rendered after `blood new` succeeds.
 pub fn new_next_steps(path: str, pkg: str, flavor: std.path.PathFlavor, exe_suffix: str) -> str {
     let _ = exe_suffix
-    new_format_next_steps("created Blood package '$pkg' in $path", path, .Bin, flavor)
+    new_format_next_steps("created luceX package '$pkg' in $path", path, .Bin, flavor)
 }
 
 /// OS-aware next-steps instructions rendered after `blood new --lib` succeeds.
 pub fn new_lib_next_steps(path: str, pkg: str, flavor: std.path.PathFlavor) -> str {
-    new_format_next_steps("created Blood library '$pkg' in $path", path, .Lib, flavor)
+    new_format_next_steps("created luceX library '$pkg' in $path", path, .Lib, flavor)
 }
 
 /// OS-aware next-steps instructions rendered after `blood new --workspace` succeeds.
 pub fn new_workspace_next_steps(path: str, flavor: std.path.PathFlavor) -> str {
-    new_format_next_steps("created Blood workspace in $path", path, .Workspace, flavor)
+    new_format_next_steps("created luceX workspace in $path", path, .Workspace, flavor)
 }
 
 /// Writes `content` to a brand-new file at `path` using `OpenHow.CreateNew` (refusing existing

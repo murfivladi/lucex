@@ -1094,7 +1094,7 @@ priv fn lsp_resolve_default_db(
             ("", .None)
         }
         .Err(err) => {
-            std.os.write_stderr("blood lsp: ${err.message()}; using scratch store\n")
+            std.os.write_stderr("luceX lsp: ${err.message()}; using scratch store\n")
             ("", .None)
         }
     }
@@ -1104,7 +1104,7 @@ priv fn lsp_check_env_db(root: str, db: str) -> str needs { std.os.Libc } {
     match (try blood.drive_core.check_cache_outside_checkout(db, root, .GitWorktree)) {
         .Ok(_) => db.clone()
         .Err(err) => {
-            std.os.write_stderr("blood lsp: ${err.message()}; using scratch store\n")
+            std.os.write_stderr("luceX lsp: ${err.message()}; using scratch store\n")
             ""
         }
     }
@@ -1168,7 +1168,7 @@ priv fn std_store_missing_hint(exe_path: Option<str>) -> str {
         }
         Option.None => ""
     }
-    "hint: no standard-library store (`std-store`) was found$where_looked. Reinstall Blood from a release archive (which bundles `std-store`), or set `BLOOD_STD_STORE=/path/to/std-store` (or build one from a Blood source checkout with `blood build --std-store DIR`)."
+    "hint: no standard-library store (`std-store`) was found$where_looked. Reinstall Blood from a release archive (which bundles `std-store`), or set `BLOOD_STD_STORE=/path/to/std-store` (or build one from a Blood source checkout with `luceX build --std-store DIR`)."
 }
 
 /// Resolve the sealed `std-store` for `exe_path` in strict precedence order:
@@ -1456,7 +1456,7 @@ priv fn cli_resolve_build_cmd(mut disk: blood.drive_core.Disk, cmd: Command, lau
                 let mf_res: Result<blood.drive_core.PackageManifest, str> = try {
                     Result<blood.drive_core.PackageManifest, str>.Ok { value: blood.drive_core.pkg_read_package(mut disk, mf_path)? }
                 } catch {
-                    blood.drive_core.WorkspaceFault.Missing { path } => Result<blood.drive_core.PackageManifest, str>.Err { error: "no package.blood found at $path; pass an entry (`blood $verb <entry>`) or add `entry: \"<name>.main\"` to package.blood" }
+                    blood.drive_core.WorkspaceFault.Missing { path } => Result<blood.drive_core.PackageManifest, str>.Err { error: "no package.blood found at $path; pass an entry (`luceX $verb <entry>`) or add `entry: \"<name>.main\"` to package.blood" }
                     blood.drive_core.WorkspaceFault.Unreadable { path } => Result<blood.drive_core.PackageManifest, str>.Err { error: "cannot read $path" }
                     blood.drive_core.WorkspaceFault.Malformed { path, at } => Result<blood.drive_core.PackageManifest, str>.Err { error: "$path: $at" }
                 }
@@ -1473,16 +1473,16 @@ priv fn cli_resolve_build_cmd(mut disk: blood.drive_core.Disk, cmd: Command, lau
                         name
                     } else {
                         let pkg_name = if name != "" { name } else { "app" }
-                        return Result<Command, str>.Err { error: "$mf_path has no `entry:` field; pass an entry (`blood $verb <entry>`) or add `entry: \"$pkg_name.main\"` to $mf_path" }
+                        return Result<Command, str>.Err { error: "$mf_path has no `entry:` field; pass an entry (`luceX $verb <entry>`) or add `entry: \"$pkg_name.main\"` to $mf_path" }
                     }
                 }
             }
             blood.drive_core.EnclosingPkg.WorkspaceOnly { dir } => {
                 let ws_path = cli_manifest_display_path(dir, "workspace.blood")
-                return Result<Command, str>.Err { error: "$ws_path is a workspace root without a package.blood; run `blood $verb` inside a member package or pass an entry (`blood $verb <entry>`)" }
+                return Result<Command, str>.Err { error: "$ws_path is a workspace root without a package.blood; run `luceX $verb` inside a member package or pass an entry (`luceX $verb <entry>`)" }
             }
             blood.drive_core.EnclosingPkg.None => {
-                return Result<Command, str>.Err { error: "no package.blood found; pass an entry (`blood $verb <entry>`) or add `entry: \"<name>.main\"` to package.blood" }
+                return Result<Command, str>.Err { error: "no package.blood found; pass an entry (`luceX $verb <entry>`) or add `entry: \"<name>.main\"` to package.blood" }
             }
         }
     }

@@ -185,7 +185,7 @@ priv fn sc_sample_output() -> DriveOutput {
         code: "type_mismatch",
         loc: "src/a.blood:1:1",
         head: "expected `str`, found `u64`",
-        end: "blood guide language",
+        end: "luceX guide language",
     }
     DriveOutput {
         rendered: blood.diag.Rendered {
@@ -824,11 +824,11 @@ test "scalpel drive: toolchain and update builders attach HumanDoc without alter
     assert tc_pin_doc is .Report { title: "toolchain", subtitle: "0.0.22", badge: "pinned", tone: .Ok, rule: .None, .. }
     let tc_pin_mono = render_mono(tc_pin_doc, 60)
     assert join_trimmed_lines(tc_pin_mono).contains(long_manifest)
-    let tc_pin_ml = render_command_output("toolchain", "pinned toolchain 0.0.22 in /repo/package.blood\nMigrate: run 'blood lint --fix'.\nNote: to update project dependencies, run 'blood pkg update'.\n", 0, true, .Tty)
+    let tc_pin_ml = render_command_output("toolchain", "pinned toolchain 0.0.22 in /repo/package.blood\nMigrate: run 'luceX lint --fix'.\nNote: to update project dependencies, run 'luceX pkg update'.\n", 0, true, .Tty)
     let .Some(tc_pin_ml_doc) = tc_pin_ml.doc else { assert false; return }
     assert tc_pin_ml_doc is .Report { title: "toolchain", subtitle: "0.0.22", badge: "pinned", tone: .Ok, rule: .None, .. }
     let tc_pin_ml_mono = render_mono(tc_pin_ml_doc, 100)
-    assert tc_pin_ml_mono.contains("/repo/package.blood") && tc_pin_ml_mono.contains("Migrate: run 'blood lint --fix'.") && tc_pin_ml_mono.contains("blood pkg update") && !tc_pin_ml_mono.contains("\\n")
+    assert tc_pin_ml_mono.contains("/repo/package.blood") && tc_pin_ml_mono.contains("Migrate: run 'luceX lint --fix'.") && tc_pin_ml_mono.contains("luceX pkg update") && !tc_pin_ml_mono.contains("\\n")
 
     let tc_already = render_command_output("toolchain", "toolchain 0.0.22 already pinned in package.blood\n", 0, true, .Tty)
     let .Some(tc_already_doc) = tc_already.doc else { assert false; return }
@@ -849,7 +849,7 @@ test "scalpel drive: toolchain and update builders attach HumanDoc without alter
     let tc_bad_row = render_command_output("toolchain", "  0.0.22 extra\n", 0, true, .Tty)
     assert tc_bad_row.doc is .Some(.Report { title: "toolchain", badge: "", tone: .Neutral, rule: .Some(.Thin), .. })
 
-    let tc_usage = render_command_output("toolchain", "usage: blood toolchain install <ver>\n", 2, false, .Tty)
+    let tc_usage = render_command_output("toolchain", "usage: luceX toolchain install <ver>\n", 2, false, .Tty)
     assert tc_usage.doc is .Some(.Report { tone: .Warning, .. })
 
     let tc_err = render_command_output("toolchain", "blood: boom\n", 2, false, .Compact)
@@ -873,7 +873,7 @@ test "scalpel drive: toolchain and update builders attach HumanDoc without alter
     let cmd_iwr = "  Invoke-WebRequest -Uri '$url' -OutFile $$installer"
     let cmd_pwsh = "  pwsh -NoProfile -File $$installer -Version '0.0.22' -Repo 'anomalyco/blood' -ExpectedSha256 '$sha' -InstallRoot 'C:\\blood' -NoPathUpdate"
     let cmd_env = "  $$env:BLOOD_TOOLCHAIN = '0.0.22'"
-    let win_text = "blood 0.0.21 -> 0.0.22\nRun in PowerShell 7 (pwsh) to download, inspect, and install on Windows:\n$cmd_inst\n$cmd_iwr\n  # Inspect $$installer before running:\x1b[31m\n$cmd_pwsh\n  Remove-Item -LiteralPath $$installer -ErrorAction SilentlyContinue\nThen activate it in PowerShell 7 with:\n$cmd_env\n(Or pin a project with: blood toolchain use 0.0.22)\n"
+    let win_text = "blood 0.0.21 -> 0.0.22\nRun in PowerShell 7 (pwsh) to download, inspect, and install on Windows:\n$cmd_inst\n$cmd_iwr\n  # Inspect $$installer before running:\x1b[31m\n$cmd_pwsh\n  Remove-Item -LiteralPath $$installer -ErrorAction SilentlyContinue\nThen activate it in PowerShell 7 with:\n$cmd_env\n(Or pin a project with: luceX toolchain use 0.0.22)\n"
     let up_win = render_command_output("update", win_text, 0, true, .Tty)
     assert up_win.text == win_text
     let .Some(up_win_doc) = up_win.doc else { assert false; return }
@@ -1049,12 +1049,12 @@ test "scalpel drive: new sorts scaffold files, strips dir prefix, and shares nex
             kind == "library" && files[0].path == "lib.blood" && files[1].path == "package.blood" && next_steps.len() == 2
         _ => false
     }
-    let want_bin = "created Blood package 'demo' in demo\n\nNext steps:\n"
-    want_bin.push("  cd ./demo\n  blood check\n  blood test\n  blood run\n")
+    let want_bin = "created luceX package 'demo' in demo\n\nNext steps:\n"
+    want_bin.push("  cd ./demo\n  luceX check\n  luceX test\n  luceX run\n")
     assert new_next_steps("demo", "demo", .Posix, "") == want_bin
-    assert new_lib_next_steps(".", "demo", .Posix) == "created Blood library 'demo' in .\n\nNext steps:\n  blood check\n  blood test\n"
-    let want_ws = "created Blood workspace in ws\n\nNext steps:\n  cd ./ws\n  blood new app\n"
-    want_ws.push("  # add \"app\" to members in workspace.blood\n  blood check\n  blood test\n")
+    assert new_lib_next_steps(".", "demo", .Posix) == "created luceX library 'demo' in .\n\nNext steps:\n  luceX check\n  luceX test\n"
+    let want_ws = "created luceX workspace in ws\n\nNext steps:\n  cd ./ws\n  luceX new app\n"
+    want_ws.push("  # add \"app\" to members in workspace.blood\n  luceX check\n  luceX test\n")
     assert new_workspace_next_steps("ws", .Posix) == want_ws
 
     provide { std.os.Libc, std.sys.SystemFs } {

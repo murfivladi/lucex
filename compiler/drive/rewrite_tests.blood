@@ -28,7 +28,7 @@ test "rewrite CLI parses valid flags, hints, and rejects invalid combinations" {
         ..
     })
     assert cli_usage().contains("rewrite")
-    assert cli_help_all().contains("  blood rewrite")
+    assert cli_help_all().contains("  luceX rewrite")
     let help = verb_help("rewrite")
     assert help.contains("--pass") && help.contains("--apply") && help.contains("--allow-dirty")
     assert help.contains("--in") && help.contains("--list") && !help.contains("--allow-manifest")
@@ -36,10 +36,10 @@ test "rewrite CLI parses valid flags, hints, and rejects invalid combinations" {
     assert help.contains("explicit-visibility") && !help.contains("strip-priv") && !help.contains("flip-visibility")
     assert help.contains("relative directory inside the workspace")
     assert unknown_verb_hint("migrate") is .Some(h) && h.contains("(--to VERSION | --pass NAME | RULES.blood)")
-    assert unknown_verb_hint("upgrade") is .Some(h) && h.contains("blood update") && h.contains("blood rewrite --to VERSION")
-    assert unknown_verb_hint("fix") is .Some(h) && h.contains("blood lint --fix")
+    assert unknown_verb_hint("upgrade") is .Some(h) && h.contains("luceX update") && h.contains("luceX rewrite --to VERSION")
+    assert unknown_verb_hint("fix") is .Some(h) && h.contains("luceX lint --fix")
     let old_fix = blood.diag_fix(blood.Diag { code: .OldSyntax, site: .Whole, args: [] })
-    assert old_fix.contains("blood rewrite --list") && old_fix.contains("blood guide upgrading")
+    assert old_fix.contains("luceX rewrite --list") && old_fix.contains("luceX guide upgrading")
 
     let parsed = parse_rewrite_args(["rewrite", "--pass", "namespace-semicolon"])
     assert parsed is .Ok(CliInvocation {
@@ -593,7 +593,7 @@ test "rewrite apply enforces git gate fail-closed, omits diff JSON, and reports 
             [],
             AbortCopy {
                 stale_cause: "changed during rewrite",
-                stale_hint: "re-run `blood rewrite`",
+                stale_hint: "re-run `luceX rewrite`",
                 result_adj: "rewritten",
                 prior_changed: 2,
             },
@@ -606,7 +606,7 @@ test "rewrite apply enforces git gate fail-closed, omits diff JSON, and reports 
             ["src/c.blood"],
             AbortCopy {
                 stale_cause: "changed during rewrite",
-                stale_hint: "re-run `blood rewrite`",
+                stale_hint: "re-run `luceX rewrite`",
                 result_adj: "rewritten",
                 prior_changed: 2,
             },

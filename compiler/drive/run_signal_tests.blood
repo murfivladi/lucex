@@ -17,7 +17,7 @@ priv fn restore_sigterm(saved: Option<std.rt.SavedSigaction>) needs { std.sys.Pr
     }
 }
 
-test "blood run forwards SIGTERM to its spawned child and restores disposition" {
+test "luceX run forwards SIGTERM to its spawned child and restores disposition" {
     if std.os.target() is .Windows | .Wasm { return }
     provide { std.os.Libc, std.sys.SystemFs, std.sys.SystemProcess, std.sys.ProcSys } {
         let saved_term = std.rt.sigaction_swap(std.os.SIGTERM, std.os.SIG_DFL, 0i32)
@@ -49,7 +49,7 @@ test "blood run forwards SIGTERM to its spawned child and restores disposition" 
     }
 }
 
-test "blood run preserves an inherited SIG_IGN disposition in parent and child" {
+test "luceX run preserves an inherited SIG_IGN disposition in parent and child" {
     if std.os.target() is .Windows | .Wasm { return }
     provide { std.os.Libc, std.sys.ProcSys } {
         let saved_term = std.rt.sigaction_swap(std.os.SIGTERM, std.os.SIG_IGN, 0i32)

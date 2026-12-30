@@ -2514,11 +2514,11 @@ test "toolchain_use resolves a relative workspace root from a nested subdirector
         // pin, and downgrade omits `blood rewrite`.
         tcm_write("$ws_dir/package.blood", "Package { name: \"nested\" }\n")?
         let (first_out, first_code) = toolchain_exec(["use", "0.0.99"])
-        assert first_code == 0u8 && first_out.contains("blood rewrite --to 0.0.99 --from <previous-version>")
+        assert first_code == 0u8 && first_out.contains("luceX rewrite --to 0.0.99 --from <previous-version>")
         let (up_out, up_code) = toolchain_exec(["use", "0.0.100"])
-        assert up_code == 0u8 && up_out.contains("blood rewrite --to 0.0.100 --from 0.0.99")
+        assert up_code == 0u8 && up_out.contains("luceX rewrite --to 0.0.100 --from 0.0.99")
         let (down_out, down_code) = toolchain_exec(["use", "0.0.99"])
-        assert down_code == 0u8 && !down_out.contains("blood rewrite")
+        assert down_code == 0u8 && !down_out.contains("luceX rewrite")
     }
 }
 
@@ -3959,7 +3959,7 @@ test "toolchain_use_with rejects old pins and uninstalled Windows versions" {
             }
             assert msg.contains("tools/install/install.ps1 -InstallRoot")
             assert msg.contains(missing_ver)
-            assert !msg.contains("blood toolchain install")
+            assert !msg.contains("luceX toolchain install")
             assert tcm_read("$pkg_dir/package.blood")? == orig
         }
 
