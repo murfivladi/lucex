@@ -38,32 +38,32 @@ test "Linux musl shares machine layout with GNU but has a distinct triple and ob
 
 test "a cross-target C compile drops the host identity's CPU and target flags" {
     let x64 = cc_identity_probed("clang", "x86_64-unknown-linux-gnu", blood.drive_core.EmitPurpose.Release, "", blood.drive_core.LtoMode.Off)
-    assert x64.flags.contains("-march=x86-64-v3") && x64.flags.contains("--target=x86_64-unknown-linux-gnu")
+    assert x64.flags.contains("-march=x86-64") && x64.flags.contains("--target=x86_64-unknown-linux-gnu")
     assert cc_flags_eq(cc_identity_for_target(x64.clone(), blood.drive_core.LINUX_X64).flags, x64.flags)
     let arm = cc_identity_for_target(x64.clone(), blood.drive_core.LINUX_ARM64)
     assert arm.target == "aarch64-unknown-linux-gnu" && arm.flags.contains("-O3")
-    assert !arm.flags.contains("-march=x86-64-v3") && !arm.flags.contains("--target=x86_64-unknown-linux-gnu") && !arm.flags.contains("-fPIC")
+    assert !arm.flags.contains("-march=x86-64") && !arm.flags.contains("--target=x86_64-unknown-linux-gnu") && !arm.flags.contains("-fPIC")
     let spec = NativeLinkSpec { c_sources: ["src/helper.c"] }
     let plan = NativePlan.for_spec(spec, "/objs", "clang", arm, blood.drive_core.link_effective_target_flag(blood.drive_core.LINUX_ARM64), blood.drive_core.EmitPurpose.Release)
-    assert !plan.c_flags.contains("-march=x86-64-v3")
+    assert !plan.c_flags.contains("-march=x86-64")
 }
 
 /// A Release ThinLTO link reads the identity as it compiles for the plan's target: an x86-64
-/// identity linking an AArch64 plan never hands the LTO backend `-mcpu=x86-64-v3`, and its
+/// identity linking an AArch64 plan never hands the LTO backend `-mcpu=x86-64`, and its
 /// ThinLTO cache is keyed by the retargeted identity, not the host one.
 test "a cross-target Release LTO link drops the host identity's CPU" {
     provide { std.os.Libc } {
         let rel = blood.drive_core.EmitPurpose.Release
         let x64 = cc_identity_probed("clang", "x86_64-unknown-linux-gnu", rel, "", blood.drive_core.LtoMode.Thin)
-        assert x64.flags.contains("-march=x86-64-v3")
+        assert x64.flags.contains("-march=x86-64")
         let lld = blood.drive_core.LinkLld.Versioned { ver: 23 }
         let same = link_plan_for(blood.drive_core.LinkPlan { objects: ["a.o"], out_path: "out/app", purpose: rel, target: blood.drive_core.LINUX_X64 }, x64.clone(), "/objs", false)
-        assert same.lto_cpu == "x86-64-v3" && same.knobs.lto is blood.drive_core.LtoMode.Thin
+        assert same.lto_cpu == "x86-64" && same.knobs.lto is blood.drive_core.LtoMode.Thin
         let cross = link_plan_for(blood.drive_core.LinkPlan { objects: ["a.o"], out_path: "out/app", purpose: rel, target: blood.drive_core.LINUX_ARM64 }, x64.clone(), "/objs", false)
         assert cross.lto_cpu == "generic" && cross.knobs.lto is blood.drive_core.LtoMode.Thin
         assert cross.thinlto_cache_dir != same.thinlto_cache_dir
         let argv = blood.drive_core.link_argv(cross, blood.drive_core.LinkInputs {}, "r.rsp", "r.tmp", lld)
-        assert argv.contains("-flto=thin") && !argv.contains("-Wl,-mllvm,-mcpu=x86-64-v3")
+        assert argv.contains("-flto=thin") && !argv.contains("-Wl,-mllvm,-mcpu=x86-64")
         for a: str in argv { assert !std.text.contains(a, "x86-64") }
     }
 }
@@ -158,13 +158,13 @@ priv fn emit_cc_test_cfg_with_cache(cc_path: str, cc: CcIdentity, host_cache: Op
 test "emit_cc_flags_for_cpu: Release asks -flto=thin only when the linker can read it, Dev/Test never do" {
     let linux_rel = emit_cc_flags_for_cpu(blood.drive_core.EmitPurpose.Release, "x86_64-pc-linux-gnu\n", "", blood.drive_core.LtoMode.Thin)
     assert cc_flags_eq(linux_rel, [
-        "-O3", "-flto=thin", "-march=x86-64-v3",
+        "-O3", "-flto=thin", "-march=x86-64",
         "-ffp-contract=off", "-Wno-override-module", "-ffunction-sections", "-fdata-sections", "-faddrsig", "-Werror=frame-larger-than",
     ])
     // `BLOOD_NO_LTO=1`, or an ELF host without `ld.lld`: same Release objects, no bitcode.
     let linux_rel_native = emit_cc_flags_for_cpu(blood.drive_core.EmitPurpose.Release, "x86_64-pc-linux-gnu\n", "", blood.drive_core.LtoMode.Off)
     assert cc_flags_eq(linux_rel_native, [
-        "-O3", "-march=x86-64-v3",
+        "-O3", "-march=x86-64",
         "-ffp-contract=off", "-Wno-override-module", "-ffunction-sections", "-fdata-sections", "-faddrsig", "-Werror=frame-larger-than",
     ])
     let mac_rel = emit_cc_flags_for_cpu(blood.drive_core.EmitPurpose.Release, "arm64-apple-darwin24.0.0\n", "", blood.drive_core.LtoMode.Thin)
@@ -208,7 +208,7 @@ test "emit_cc_flags_for_cpu: Release asks -flto=thin only when the linker can re
 test "emit_cc_flags_for_cpu: full LTO asks -flto=full on Release including wasm and Dev/Test stay native" {
     let full = emit_cc_flags_for_cpu(blood.drive_core.EmitPurpose.Release, "x86_64-pc-linux-gnu\n", "", blood.drive_core.LtoMode.Full)
     assert cc_flags_eq(full, [
-        "-O3", "-flto=full", "-march=x86-64-v3",
+        "-O3", "-flto=full", "-march=x86-64",
         "-ffp-contract=off", "-Wno-override-module", "-ffunction-sections", "-fdata-sections", "-faddrsig", "-Werror=frame-larger-than",
     ])
     let mac_full = emit_cc_flags_for_cpu(blood.drive_core.EmitPurpose.Release, "arm64-apple-darwin", "", blood.drive_core.LtoMode.Full)
@@ -260,14 +260,14 @@ test "emit_cc_cpu_flag_for honors BLOOD_CPU overrides including generic, bare na
         == .Some("-mcpu=apple-m1")
     // Intel Macs get the same AVX2 baseline the other two x86-64 targets already use, instead of
     // clang's SSE2 default.
-    assert emit_cc_cpu_flag_for("x86_64-apple-darwin", "") is Option.Some { value: "-march=x86-64-v3" }
+    assert emit_cc_cpu_flag_for("x86_64-apple-darwin", "") is Option.Some { value: "-march=x86-64" }
     assert emit_cc_cpu_flag_for("x86_64-apple-darwin23.1.0", "generic") is Option.None
     assert emit_cc_cpu_flag_for("x86_64-unknown-linux-gnu", "x86-64-v4") is Option.Some { value: "-march=x86-64-v4" }
     assert emit_cc_cpu_flag_for("aarch64-unknown-linux-gnu", "neoverse-n1") is Option.Some { value: "-mcpu=neoverse-n1" }
     assert emit_cc_cpu_flag_for("x86_64-unknown-linux-gnu", " -march=native ") is Option.Some { value: "-march=native" }
     // Below-floor macOS deployment overrides keep their CPU baseline; below-floor iOS fails closed.
     assert emit_cc_cpu_flag_for("arm64-apple-macosx14.4", "") == .Some("-mcpu=apple-m1")
-    assert emit_cc_cpu_flag_for("x86_64-apple-macosx14.5.1", "") == .Some("-march=x86-64-v3")
+    assert emit_cc_cpu_flag_for("x86_64-apple-macosx14.5.1", "") == .Some("-march=x86-64")
     assert emit_cc_cpu_flag_for("arm64-apple-ios16.0", "") is .None
     assert emit_cc_cpu_flag_for("aarch64-unknown-freebsd", "") is .None
     let mac14 = [("arm64-apple-macosx14.4", "apple-m1"), ("x86_64-apple-macosx14.4", "x86-64")]
@@ -911,7 +911,7 @@ test "cc_identity_flags pins Darwin and passes --target= for ELF cross-targets a
     assert intel[intel.len() - 1] == "--target=x86_64-apple-macosx15.0" && !intel.contains("-faddrsig")
     assert !cc_identity_flags(.Test, "arm64-apple-ios17.4", "", .Off).contains("-faddrsig")
     let linux = cc_identity_flags(blood.drive_core.EmitPurpose.Test, "x86_64-unknown-linux-gnu", "", blood.drive_core.LtoMode.Thin)
-    assert linux.len() == 13 && linux[0] == "-O0" && linux[1] == "-gline-tables-only" && linux[2] == "-march=x86-64-v3" && linux[linux.len() - 1] == "--target=x86_64-unknown-linux-gnu"
+    assert linux.len() == 13 && linux[0] == "-O0" && linux[1] == "-gline-tables-only" && linux[2] == "-march=x86-64" && linux[linux.len() - 1] == "--target=x86_64-unknown-linux-gnu"
     assert linux.contains("-fPIC") && linux.contains("-faddrsig") && linux.contains("-Werror=frame-larger-than")
     let linux_arm64 = cc_identity_flags(blood.drive_core.EmitPurpose.Release, " aarch64-unknown-linux-gnu\n", "", blood.drive_core.LtoMode.Thin)
     assert linux_arm64[0] == "-O3" && linux_arm64[linux_arm64.len() - 1] == "--target=aarch64-unknown-linux-gnu"
@@ -1718,7 +1718,7 @@ test "wasm32 Dev and Test fall back to clang when located libLLVM lacks WebAssem
 test "libLLVM reads clang's flags from the identity (-O3, the CPU, Darwin's pin) and a remarks identity names clang" {
     let rel = CcIdentity { version: "libLLVM", target: "x86_64-unknown-linux-gnu", flags: cc_identity_flags(blood.drive_core.EmitPurpose.Release, "x86_64-unknown-linux-gnu", "", blood.drive_core.LtoMode.Thin), backend: CcBackend.LibLlvm }
     let o = emit_llvm_options(rel.clone())
-    assert o.level == 3 && o.cpu == "x86-64-v3" && o.elf && o.triple == "x86_64-unknown-linux-gnu"
+    assert o.level == 3 && o.cpu == "x86-64" && o.elf && o.triple == "x86_64-unknown-linux-gnu"
     let mac = emit_llvm_options(CcIdentity { version: "libLLVM", target: "arm64-apple-darwin", flags: cc_identity_flags(blood.drive_core.EmitPurpose.Release, "arm64-apple-darwin", "", blood.drive_core.LtoMode.Thin), backend: CcBackend.LibLlvm })
     assert mac.level == 3 && mac.cpu == "apple-m1" && !mac.elf && mac.triple == "arm64-apple-macosx15.0"
     let gen = emit_llvm_options(CcIdentity { version: "libLLVM", target: "x86_64-unknown-linux-gnu", flags: cc_identity_flags(blood.drive_core.EmitPurpose.Test, "x86_64-unknown-linux-gnu", "generic", blood.drive_core.LtoMode.Thin), backend: CcBackend.LibLlvm })
@@ -1917,9 +1917,9 @@ test "wasm32's -msimd128 reaches libLLVM as +simd128, and a Dev build keeps it" 
     let no_simd_o = emit_llvm_options(CcIdentity { version: "libLLVM", target: "wasm32-unknown-unknown", flags: no_simd_flags, backend: CcBackend.LibLlvm })
     assert no_simd_o.features == "-simd128,+bulk-memory,+mutable-globals,+sign-ext,+nontrapping-fptoint"
     let native_dev = emit_cc_flags_for_cpu(blood.drive_core.EmitPurpose.Dev, "x86_64-unknown-linux-gnu", "", blood.drive_core.LtoMode.Thin)
-    assert native_dev[0] == "-O0" && native_dev[1] == "-gline-tables-only" && native_dev.contains("-march=x86-64-v3")
+    assert native_dev[0] == "-O0" && native_dev[1] == "-gline-tables-only" && native_dev.contains("-march=x86-64")
     let native = emit_llvm_options(CcIdentity { version: "clang-23", target: "x86_64-unknown-linux-gnu", flags: native_dev, backend: CcBackend.Clang })
-    assert native.features == "" && native.cpu == "x86-64-v3" && native.level == 0
+    assert native.features == "" && native.cpu == "x86-64" && native.level == 0
 }
 
 test "link_spec_for_kind never adds -fPIC to a wasm32 CDylib's C sources" {
@@ -2109,13 +2109,13 @@ test "EmitPurpose.Test and EmitPurpose.Dev share identical flags, digests, and o
     }
 }
 
-test "Windows x86-64 defaults to -march=x86-64-v3 + -fms-runtime-lib=dll, honors BLOOD_CPU, and resolves Windows paths and object cache" {
-    assert emit_cc_cpu_flag_for("x86_64-pc-windows-msvc", "") == Option.Some { value: "-march=x86-64-v3" }
+test "Windows x86-64 defaults to -march=x86-64 + -fms-runtime-lib=dll, honors BLOOD_CPU, and resolves Windows paths and object cache" {
+    assert emit_cc_cpu_flag_for("x86_64-pc-windows-msvc", "") == Option.Some { value: "-march=x86-64" }
     assert emit_cc_cpu_flag_for("x86_64-pc-windows-msvc", "generic") is Option.None
     assert emit_cc_cpu_flag_for("x86_64-pc-windows-msvc", "none") is Option.None
     assert emit_cc_cpu_flag_for("x86_64-pc-windows-msvc", "x86-64-v4") == Option.Some { value: "-march=x86-64-v4" }
     let win_rel = cc_identity_flags(blood.drive_core.EmitPurpose.Release, "x86_64-pc-windows-msvc", "", blood.drive_core.LtoMode.Thin)
-    assert win_rel[0] == "-O3" && win_rel.contains("-flto=thin") && win_rel.contains("-march=x86-64-v3") && win_rel.contains("-fms-runtime-lib=dll") && !win_rel.contains("-fPIC")
+    assert win_rel[0] == "-O3" && win_rel.contains("-flto=thin") && win_rel.contains("-march=x86-64") && win_rel.contains("-fms-runtime-lib=dll") && !win_rel.contains("-fPIC")
     assert win_rel[win_rel.len() - 1] == "--target=x86_64-pc-windows-msvc"
 
     assert emit_host_obj_cache_select("", blood.host.CacheEnv { flavor: .Windows, local_app_data: "C:\\Users\\dev\\AppData\\Local\\", user_profile: "C:\\Users\\dev", home: "/home/dev" }) is .Default { dir: "C:\\Users\\dev\\AppData\\Local\\blood\\cache\\objs", .. }
@@ -2592,7 +2592,7 @@ test "emit_llvm_options verify_knob_on follows VerifyMode for full, dirty, off, 
 
 test "emit_target_cpu_attrs derives IR target-cpu/target-features across targets and falls back on native cpu" {
     let lx_v3 = emit_target_cpu_attrs(CcIdentity { version: "clang", target: "x86_64-unknown-linux-gnu", flags: cc_identity_flags(blood.drive_core.EmitPurpose.Release, "x86_64-unknown-linux-gnu", "", blood.drive_core.LtoMode.Thin) })
-    assert lx_v3.cpu == "x86-64-v3" && lx_v3.features == ""
+    assert lx_v3.cpu == "x86-64" && lx_v3.features == ""
     let lx_v4 = emit_target_cpu_attrs(CcIdentity { version: "clang", target: "x86_64-unknown-linux-gnu", flags: cc_identity_flags(blood.drive_core.EmitPurpose.Release, "x86_64-unknown-linux-gnu", "x86-64-v4", blood.drive_core.LtoMode.Thin) })
     assert lx_v4.cpu == "x86-64-v4" && lx_v4.features == ""
     let lx_gen = emit_target_cpu_attrs(CcIdentity { version: "clang", target: "x86_64-unknown-linux-gnu", flags: cc_identity_flags(blood.drive_core.EmitPurpose.Release, "x86_64-unknown-linux-gnu", "generic", blood.drive_core.LtoMode.Thin) })
@@ -2619,7 +2619,7 @@ test "emit_target_cpu_attrs derives IR target-cpu/target-features across targets
     assert ios_sim.cpu == "apple-m1" && ios_sim.features == ""
 
     let win_x64 = emit_target_cpu_attrs(CcIdentity { version: "clang", target: "x86_64-pc-windows-msvc", flags: cc_identity_flags(blood.drive_core.EmitPurpose.Release, "x86_64-pc-windows-msvc", "", blood.drive_core.LtoMode.Thin) })
-    assert win_x64.cpu == "x86-64-v3" && win_x64.features == ""
+    assert win_x64.cpu == "x86-64" && win_x64.features == ""
 
     let win_arm = emit_target_cpu_attrs(CcIdentity { version: "clang", target: "aarch64-pc-windows-msvc", flags: cc_identity_flags(blood.drive_core.EmitPurpose.Release, "aarch64-pc-windows-msvc", "", blood.drive_core.LtoMode.Thin) })
     assert win_arm.cpu == "generic" && win_arm.features == "+lse,+crypto"

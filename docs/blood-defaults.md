@@ -9,7 +9,7 @@ What Blood picks when you don't say, what each choice costs, and how to change i
 |---|---|---|---|
 | [Maps](#maps) | Fast hash, no random seed | Chosen keys can make lookups slow | `std.SecureMap` |
 | [Memory](#memory) | Each thread keeps some freed memory | The process stays bigger after a burst | `BLOOD_RT_NOCACHE=1`, for debugging |
-| [CPU](#cpu) | AVX2 on x86-64, Apple M1 on a Mac | Won't start on older CPUs | `BLOOD_CPU=generic` |
+| [CPU](#cpu) | Any 64-bit CPU on x86-64, Apple M1 on a Mac | No AVX2 on x86-64 unless you ask | `BLOOD_CPU=x86-64-v3` |
 | [macOS version](#macos-version) | 15.0 or newer | Won't start on older systems | `MACOSX_DEPLOYMENT_TARGET=14.4` |
 | [Budgets](#budgets) | Compile-time: 50M steps, 1M allocs, 64 MiB, 4,096 nested calls | Over-limit run refused | `@budget` (steps/allocs) |
 | [What a package may do](#what-a-package-may-do) | Fetched packages get no access or C calls | Grant access by hand | `Dep { caps, allow_ffi }`, `Grant` |
@@ -54,7 +54,7 @@ Three switches help find memory bugs (keep the `BLOOD_RT_` prefix):
 
 | Target | Builds for |
 |---|---|
-| x86-64 | `x86-64-v3`: AVX2, so Intel Haswell, AMD Zen or newer |
+| x86-64 | `x86-64`: SSE2, so any 64-bit Intel or AMD CPU |
 | Linux arm64 | `armv8.2-a` with dot product and LSE atomics |
 | Windows arm64 | `armv8-a` with LSE atomics and crypto |
 | Macs with Apple silicon, and Apple simulators | `apple-m1` |
@@ -74,7 +74,7 @@ Cross-architecture builds ignore `BLOOD_CPU`, except `generic` and WebAssembly f
 Some hashing and encryption code (such as SHA-256, AES-GCM and CRC-32) checks for CPU instructions at run
 time and uses them if present. On x86-64, `BLOOD_CPU=-mno-sha`, `-mno-aes` or `-mno-pclmul` (and
 `BLOOD_CPU=native` without SHA) drop the matching helpers and checks; because `-mno-*` replaces
-`-march=x86-64-v3`, `-mno-sha` picks scalar SHA-256, while `native` on an AVX2 CPU without SHA uses direct
+`-march=x86-64`, `-mno-sha` picks scalar SHA-256, while `native` on an AVX2 CPU without SHA uses direct
 AVX2.
 
 `blood test` runs unoptimized and `blood test --release` optimized; both share the CPU target without

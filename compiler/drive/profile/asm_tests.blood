@@ -235,7 +235,7 @@ test "profile asm: sanitizes assembly for llvm-mca, parses summary, and degrades
     // Default CPU mapping.
     assert prof_asm_mca_cpu_for("arm64-apple-darwin", true, "apple-arm64", "") == "apple-m1"
     assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", true, "zen4-kvm", "") == "znver4"
-    assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", false, "apple-arm64", "") == "x86-64-v3"
+    assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", false, "apple-arm64", "") == "x86-64"
     assert prof_asm_mca_cpu_for("aarch64-unknown-linux-gnu", false, "apple-arm64", "") == "generic"
     assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", true, "zen4-kvm", "skylake") == "skylake"
     assert prof_asm_mca_cpu_for("macos-arm64", false, "", "") == "apple-m1"
@@ -379,8 +379,8 @@ test "profile asm: GNU objdump fallback, target format check, otool grouping, pa
     // BLOOD_CPU overrides ignored when !is_host.
     assert prof_asm_mca_cpu_for("aarch64-unknown-linux-gnu", false, "zen4-kvm", "native") == "generic"
     assert prof_asm_mca_cpu_for("aarch64-unknown-linux-gnu", false, "zen4-kvm", "znver4") == "generic"
-    assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", false, "apple-arm64", "native") == "x86-64-v3"
-    assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", false, "apple-arm64", "znver4") == "x86-64-v3"
+    assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", false, "apple-arm64", "native") == "x86-64"
+    assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", false, "apple-arm64", "znver4") == "x86-64"
     assert prof_asm_mca_cpu_for("x86_64-unknown-linux-gnu", true, "zen4-kvm", "native") == "native"
 
     // otool grouping preserves interleaved original match order while visiting each .o once.

@@ -15,6 +15,7 @@
 ## What differs from Blood
 
 - The command is `luceX` instead of `blood`, including in its help and error messages.
+- Programs run on any 64-bit Intel or AMD CPU by default. Blood needs AVX2 (Intel Haswell, AMD Zen or newer). To get AVX2 speed back on a newer CPU, set `BLOOD_CPU=x86-64-v3`, or `native` for the machine you build on.
 
 Everything else still has Blood's names: source files end in `.blood`, projects have a `package.blood`, environment variables start with `BLOOD_`, and the cache is in `~/.cache/blood`. The guides in `docs/` are Blood's, so where they say `blood`, type `luceX`.
 
@@ -28,10 +29,12 @@ git clone https://github.com/murfivladi/blood.git lucex && cd lucex
 export PATH="/tmp/seed:$PATH"          # use the path that seed.sh prints
 
 sh tools/stage-bootstrap-ws.sh /tmp/lucex-ws
-(cd /tmp/lucex-ws && BLOOD_JOBS=1 blood build --dev --db /tmp/lucex-db blood.drive.main -o /tmp/luceX)
+(cd /tmp/lucex-ws && BLOOD_JOBS=1 BLOOD_CPU=x86-64 blood build --dev --db /tmp/lucex-db blood.drive.main -o /tmp/luceX)
 ```
 
 `BLOOD_JOBS=1` keeps memory use down. With plenty of RAM, leave it out for a faster build. Leave out `--dev` for an optimized compiler.
+
+The Linux x86-64 seed itself needs AVX2, so do this step on a newer computer. `BLOOD_CPU=x86-64` makes the finished `luceX` run on old CPUs too.
 
 Then build the standard library for it and try it out:
 

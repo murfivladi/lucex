@@ -688,7 +688,7 @@ pub fn TargetSpec.env(s: TargetSpec) -> ParsedEnv {
 pub fn TargetSpec.default_cpu_flag(s: TargetSpec) -> Option<str> {
     match s {
         .Darwin(.MacOs(.X86_64)) | .Linux { arch: .X86_64, .. } | .Windows(.X86_64) =>
-            .Some("-march=x86-64-v3"),
+            .Some("-march=x86-64"),
         .Darwin(.MacOs(.Aarch64)) => .Some("-mcpu=apple-m1"),
         .Darwin(.App(app)) =>
             if apple_os_runs_on_mac(apple_app_os(app)) { .Some("-mcpu=apple-m1") } else { .None },
